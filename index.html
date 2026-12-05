@@ -1,8 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-NbIrw8H3UA32n9fsr+Wa0/iTawAIw/qPvTjsqpP9E6M=' 'sha256-+DlC3Zvdc5oMmw1ZzFiSdG7TpBqUNQd6hZ2arnCjB4Q='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
-<script>if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))location.replace("https:"+location.href.slice(5));</script>
+<meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
+<link rel="canonical" href="https://alignora-dds.online/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://alignora-dds.online/"><meta property="og:title" content="Alignora"><meta property="og:description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
+<script>if(top!==self){document.documentElement.style.display="none";try{top.location=self.location}catch(e){}}if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))location.replace("https:"+location.href.slice(5));</script>
 <script>window.ALIGNORA_BACKEND={"url": "https://vkyotxuscmcuryrhibby.supabase.co", "key": "sb_publishable_Z1mNcm9Qeb5ffjR_j2TY0A_gxNwyhgq"};</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>
@@ -140,7 +144,6 @@
   window.claude = { use: async k => ({ user, db, assets, downloads })[k] };
   // The Request access form of a visitor who is not signed in: saved for the admins. The only thing a visitor can write.
   window.sendAccess = async o => { const d = {}; for (const k of ['n', 's', 'l', 'c', 'e', 'p', 'co', 'ci', 'a']) if (o && o[k]) d[k] = String(o[k]).slice(0, 200); const { error } = await sb.from('access_requests').insert({ data: d }); return !error; };
-  window.ALIGNORA_SB = sb;
 
   // ---------- signing in and out
   // A button in the header: "Sign in" opens a small box that asks for the email and sends the link; "Sign out" ends the session.
@@ -170,10 +173,21 @@
     label(); }
   function label() { const b = document.getElementById('sbtn'); if (b) b.textContent = uid() ? T.out : T.in; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
-  ready.then(async () => { if (!uid()) return; let last = 0; try { last = +localStorage.getItem(SEEN) || 0; } catch (e) {} const days = (await staffRow()) ? 7 : 30; if (last && Date.now() - last > days * 864e5) { await sb.auth.signOut(); return; } seen(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) seen(); }); setInterval(seen, 36e5);
-  // when someone signs in or out the page starts again as that person (boot is the page's own start function)
-  sb.auth.onAuthStateChange((ev, s) => { const was = uid(); SES = s; STAFFFOR = ''; label(); if (was !== uid() && (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT')) setTimeout(() => { if (typeof window.boot === 'function') window.boot(); }, 0); });
+  // idle(): signs out when the last use is too long ago; true when it did. It is asked when the page opens, when its tab
+  // comes back into view, every ten minutes, and before a click or key press is counted as use. Only a click or a key
+  // press counts as use: an open tab that nobody touches does not stay signed in for ever.
+  const idle = async () => { if (!uid()) return false; let last = 0; try { last = +localStorage.getItem(SEEN) || 0; } catch (e) {} const days = (await staffRow()) ? 7 : 30; if (last && Date.now() - last > days * 864e5) { await sb.auth.signOut(); return true; } return false; };
+  ready.then(async () => { if (!(await idle())) seen(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) idle(); }); setInterval(idle, 6e5);
+  let used = 0; const use = () => { const n = Date.now(); if (n - used < 6e4 || !uid()) return; used = n; idle().then(out => { if (!out) seen(); }).catch(() => {}); };
+  document.addEventListener('pointerdown', use, true); document.addEventListener('keydown', use, true);
+  // When someone signs in the page starts again as that person (boot is the page's own start function). When someone signs
+  // out the page is loaded afresh, so nothing of their cases stays in the page's memory, and the scans the 3D viewer kept
+  // in this browser are removed (important on a shared clinic computer).
+  const wipe = () => new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; r(); } }; try { const q = indexedDB.deleteDatabase('alignora-viewer'); q.onsuccess = q.onerror = q.onblocked = f; } catch (e) { f(); } setTimeout(f, 800); });
+  sb.auth.onAuthStateChange((ev, s) => { const was = uid(); SES = s; STAFFFOR = ''; label(); if (was === uid()) return;
+    if (ev === 'SIGNED_OUT') wipe().then(() => location.reload());
+    else if (ev === 'SIGNED_IN') setTimeout(() => { if (typeof window.boot === 'function') window.boot(); }, 0); });
 })();
 
 </script>
@@ -2160,7 +2174,7 @@ function doctorsHTML(all){const ks=Object.keys(DOCS).filter(k=>DOCS[k]);if(!ks.l
  return`<details class="fs" style="margin-bottom:18px"><summary><b>Doctors</b> <span class="hint">${ks.length} · contact details</span></summary><div class="tbw"><table class="ctab"><thead><tr><th>Doctor</th><th>Phone</th><th>Email</th><th>Clinic / address</th><th>Cases</th></tr></thead><tbody>${ks.map(k=>{const d=DOCS[k];return`<tr><td>${E(d.name||'Doctor')}</td><td>${E(d.phone||'')}</td><td>${E(d.email||'')}</td><td>${E(d.addr||'')}</td><td>${n[k]||0}</td></tr>`}).join('')}</tbody></table></div></details>`}
 function sdetail(c){const I=gi(c),d=I.draft,rv=I.review||{},ed=canEd(c),ck=chk(c),ok=ck.length&&ck.every(x=>x[1]),f=c.form||{},tm=sla(c),as=asg(c);
  const planners=Object.keys(STAFF).filter(k=>['Treatment planner','Team leader','Admin'].includes(STAFF[k].role));
- return `<div class="sd"><div class="sdm"><div><h3>${E(c.code)} <span class="pill">${E(c.status)}</span>${c.hold?' '+HOLDP:''} <span class="pill" style="${tm.o?'background:#E03131;color:#fff':''}">${tm.t}</span></h3><p class="hint">${E(c.doctor.name||'Doctor')} · patient ${E(f.pn||'')} ${yrs(f.pb)} · ${E(pkgText(pkgOf(d||c.plan))||'package follows the plan')} · submitted ${when(c.created)}</p></div>
+ return `<div class="sd"><div class="sdm"><div><h3>${E(c.code)} <span class="pill">${E(c.status)}</span>${c.hold?' '+HOLDP:''} <span class="pill" style="${tm.o?'background:#E03131;color:#fff':''}">${tm.t}</span></h3><p class="hint">${E((c.doctor||{}).name||'Doctor')} · patient ${E(f.pn||'')} ${yrs(f.pb)} · ${E(pkgText(pkgOf(d||c.plan))||'package follows the plan')} · submitted ${when(c.created)}</p></div>
  ${c.hold?`<div class="note" role="status"><b>On hold</b> since ${when(c.hold.at)}, by ${E((gi(c).hold||c.hold).by||'a supervisor')}${(gi(c).hold||c.hold).why?': '+E((gi(c).hold||c.hold).why):''}. No step can be recorded until a supervisor lifts the hold.</div>`:''}
  <fieldset class="fs"><legend>Assignment and status</legend><div class="g"><label>Assigned planner<select id="sas"><option value="">Unassigned</option>${planners.map(k=>`<option value="${k}"${as&&as.uid===k?' selected':''}>${E(STAFF[k].name)} (${E(STAFF[k].role)})</option>`).join('')}</select></label><div><small class="hint" style="display:block;margin-bottom:6px">Status (moves by itself as each step is done)</small><span class="pill">${E(c.status)}</span></div></div>
   <div class="chks">${isCoord()||isLead()?'<button class="btn sm" data-s="assign">Assign</button>':''}${isPlanner()?'<button class="btn ghost sm" data-s="claim">Assign to me</button>':''}${canNext(c)?`<button class="btn sm" data-s="next">${E(NEXT[c.status][1])}</button>`:''}</div>
@@ -2185,8 +2199,8 @@ function sdetail(c){const I=gi(c),d=I.draft,rv=I.review||{},ed=canEd(c),ck=chk(c
   ${(I.notes||[]).map(n=>`<div class="bub"><small>${E(n.by)} · ${when(n.at)}${n.share?' · shared with doctor':''}</small>${E(n.t)}</div>`).join('')}
   <label>New internal note<textarea id="xnt" rows="2"></textarea></label><div class="chks"><label class="chk"><input type="checkbox" id="xsh">Share with the doctor</label><button class="btn ghost sm" data-s="note">Add note</button></div></fieldset>
  <details><summary>Audit log</summary><ul>${(I.audit||[]).slice().reverse().slice(0,25).map(a=>`<li>${when(a.at)} · ${E(a.w)} (${E(a.r)}): ${E(a.a)}</li>`).join('')||'<li class="hint">Nothing yet</li>'}</ul></details>
- <details><summary>Case history: every step, version and decision, with the person</summary><ul>${(c.log||[]).slice().reverse().map(l=>`<li>${when(l.at)} · ${E(l.s)}${l.v?' (version '+E(l.v)+')':''} · ${E(l.who||(l.by==='doctor'?'the doctor':'staff'))}${l.why?': '+E(l.why):''}</li>`).join('')}</ul>
-  ${(c.plans||[]).length?`<b>Versions released</b><ul>${c.plans.map(x=>`<li>Version ${E(x.v)} · ${when(x.at)} · released by ${E(x.by||'staff')} · ${(x.up||[]).length} upper and ${(x.lo||[]).length} lower files</li>`).join('')}</ul>`:''}
+ <details><summary>Case history: every step, version and decision, with the person</summary><ul>${(c.log||[]).slice().reverse().map(l=>`<li>${when(l.at)} · ${E(l.s)}${l.v?' (version '+E(l.v)+')':''} · ${E(l.by==='doctor'?'the doctor'+(l.who?' ('+l.who+')':''):(l.who||'staff'))}${l.why?': '+E(l.why):''}</li>`).join('')}</ul>
+  ${(c.plans||[]).length?`<b>Versions released</b><ul>${c.plans.map(x=>`<li>Version ${E(x.v)} · ${when(x.at)} · released by ${E(x.by||'staff')} · ${+(x.up||[]).length||0} upper and ${+(x.lo||[]).length||0} lower files</li>`).join('')}</ul>`:''}
   ${(c.decisions||[]).length?`<b>Doctor’s decisions</b><ul>${c.decisions.map(x=>`<li>${when(x.at)} · ${x.type==='approved'?'Approved':'Revision requested on'} version ${E(x.v)} · ${E(x.name||'the doctor')}${x.reason?' · '+E(x.reason)+(x.note?': '+E(x.note):''):''}</li>`).join('')}</ul>`:''}</details></div>
  <aside class="conv" aria-label="Doctor conversation"><b>Doctor conversation</b><div class="msgs">${(c.msgs||[]).map(m=>`<div class="bub${m.w==='staff'?' me':''}"><small>${m.w==='staff'?'Alignora':'Doctor'} · ${when(m.at)}</small>${E(m.t)}</div>`).join('')||'<p class="hint">No messages</p>'}</div><textarea id="xms" rows="3" placeholder="Reply to the doctor" aria-label="Reply"></textarea><button class="btn sm" data-s="msg">Send</button></aside></div>`}
 function sdraw(){arqLoad();if(!MFA&&ROLE==='staff')mfaLoad();const b=document.getElementById('staffbody');if(!b)return;
@@ -2195,7 +2209,7 @@ function sdraw(){arqLoad();if(!MFA&&ROLE==='staff')mfaLoad();const b=document.ge
   if(isAdm()){SLAST='prof';b.innerHTML=`<div class="card"><h3>Set up your admin profile</h3><p>One time only. As the admin you then add the other staff members and their roles under Team.</p><div class="g"><label>Name<input id="snm"></label><label>Role<select id="srl"><option>Admin</option></select></label></div><div style="margin-top:14px"><button class="btn" data-s="prof">Save profile</button></div></div>`}
   else{SLAST='noprof';if(!REQD){REQD=1;DB.doc('staff/_req/r/'+UID).set({at:Date.now()}).catch(()=>{})}b.innerHTML='<div class="card"><h3>Waiting for the admin</h3><p>Your request to join the team has been sent. The Alignora admin gives you your role under Team; this page opens as soon as they do.</p></div>'}return}
  const all=Object.keys(CASES).map(k=>CASES[k]).sort((x,y)=>y.created-x.created),mine=c=>asg(c)&&asg(c).uid===UID,
-  FL={all:()=>1,unassigned:c=>!asg(c),mine,awaiting:c=>(gi(c).review||{}).s==='sent',overdue:c=>sla(c).o,cs:c=>c.form.csh==='yes'&&!c.sel,qc:c=>!!gi(c).qc&&!gi(c).qc.res&&(rl()!=='Supervisor'||gi(c).qc.uid===UID),hold:c=>!!c.hold},FN={all:'All',unassigned:'Unassigned',mine:'Mine',awaiting:'Awaiting check',overdue:'Overdue',cs:'Case selection',qc:'Quality check',hold:'On hold'};
+  FL={all:()=>1,unassigned:c=>!asg(c),mine,awaiting:c=>(gi(c).review||{}).s==='sent',overdue:c=>sla(c).o,cs:c=>(c.form||{}).csh==='yes'&&!c.sel,qc:c=>!!gi(c).qc&&!gi(c).qc.res&&(rl()!=='Supervisor'||gi(c).qc.uid===UID),hold:c=>!!c.hold},FN={all:'All',unassigned:'Unassigned',mine:'Mine',awaiting:'Awaiting check',overdue:'Overdue',cs:'Case selection',qc:'Quality check',hold:'On hold'};
  if(rl()==='Treatment planner'&&SF==='all'&&!SOPEN.f){SF='mine';SOPEN.f=1}
  if(rl()==='Supervisor'&&SF==='all'&&!SOPEN.f&&all.some(FL.qc)){SF='qc';SOPEN.f=1}
  const hm=/^#s-([\w.-]+)$/.exec(location.hash||''),hk=hm?(Object.keys(CASES).find(k=>CASES[k]._id===hm[1])||'?'):null;SSEL=hk;
@@ -2204,7 +2218,7 @@ function sdraw(){arqLoad();if(!MFA&&ROLE==='staff')mfaLoad();const b=document.ge
  {const c0=CASES[hk];if(c0&&OPENED!==hk&&INTOK[c0._u]){OPENED=hk;ipatch(c0,{},'Opened the case');if(c0.status==='Submitted')cref(c0).update({status:'Records checking',log:log(c0,'Records checking')}).catch(()=>{})}if(!hk)OPENED=null}
  document.querySelectorAll('#staff .apph,#staff .sub').forEach(x=>{x.hidden=!!SSEL});
  const list=all.filter(FL[SF]),c=CASES[SSEL],sig=JSON.stringify([all,INT,STAFF,SSEL,SF,Object.keys(DOCS).filter(k=>DOCS[k]&&DOCS[k].pend),TS.length,REQ,PROF,SPERF]);if(sig===SLAST&&b.innerHTML)return;SLAST=sig;
- const per={};all.filter(x=>x.status!=='Delivered').forEach(x=>{const n=asg(x)?asg(x).name:'Unassigned';per[n]=(per[n]||0)+1});const docs={};all.forEach(x=>{const n=x.doctor.name||'Doctor';docs[n]=(docs[n]||0)+1});
+ const per={};all.filter(x=>x.status!=='Delivered').forEach(x=>{const n=asg(x)?asg(x).name:'Unassigned';per[n]=(per[n]||0)+1});const docs={};all.forEach(x=>{const n=(x.doctor||{}).name||'Doctor';docs[n]=(docs[n]||0)+1});
  const keep=SSEL===KEEP.k?[...document.querySelectorAll('#cd input[id]:not([type=file]),#cd textarea[id],#cd select[id]')].map(x=>[x.id,x.type==='checkbox'||x.type==='radio'?x.checked:x.value]):[];KEEP.k=SSEL;
  if(SSEL)b.innerHTML=`<p style="margin:0 0 14px"><a class="back" href="#staff">← All cases</a></p><div id="cd">${c?sdetail(c):'<p class="hint">Loading the case. If it does not appear, it may have been removed.</p>'}</div>`;
  else if(SPERF&&isSup())b.innerHTML=perfHTML(all);
@@ -2212,7 +2226,7 @@ function sdraw(){arqLoad();if(!MFA&&ROLE==='staff')mfaLoad();const b=document.ge
  <div class="chks" style="margin-bottom:14px">${Object.keys(FN).filter(k=>!['cs','qc','hold'].includes(k)||all.some(FL[k])).map(k=>`<button class="tab" data-f="${k}" aria-pressed="${k===SF}">${FN[k]} (${all.filter(FL[k]).length})</button>`).join('')}</div>
  <details style="margin-bottom:18px"><summary>Dashboard</summary><div class="g" style="margin-top:12px"><div><b>Queue by planner</b><ul>${Object.keys(per).map(n=>`<li>${E(n)}: ${per[n]}</li>`).join('')||'<li class="hint">No cases</li>'}</ul></div><div><b>Doctors</b><ul>${Object.keys(docs).map(n=>`<li>${E(n)}: ${docs[n]}</li>`).join('')||'<li class="hint">None</li>'}</ul></div><div><b>Today's deliveries and unpaid invoices</b><p class="hint">These need the lab and billing module, which is not built yet.</p></div></div></details>
  ${pendHTML()}${inboxHTML()}${qcHTML(all)}${doctorsHTML(all)}${isAdm()?teamHTML():''}
- <div class="tbw"><table class="ctab stab"><thead><tr><th>Assignee</th><th>Case ID</th><th>Submitted</th><th>Doctor</th><th>Patient</th><th>Clinic</th><th>Type</th><th>Status</th><th>Due</th><th>Approved</th></tr></thead><tbody>${list.map(x=>{const t=sla(x),f=x.form||{},a=asg(x),ok=x.decision&&x.decision.type==='approved';return`<tr data-k="${E(x._id)}" tabindex="0"><td>${a?`<span class="pill">${E(a.name)}</span>`:'<span class="hint">Unassigned</span>'}</td><td><b>${E(x.code)}</b></td><td>${when(x.created)}</td><td>${E(x.doctor.name||'Doctor')}</td><td>${E(f.pn||'')}</td><td>${E(f.br||f.da||x.doctor.addr||'')}</td><td>${E(typeLabel(x))}</td><td><span class="pill">${E(x.status)}</span>${x.hold?' '+HOLDP:''}${caseMiss(x).length?' <small class="hint">records incomplete</small>':''}</td><td${t.o?' style="color:#E03131;font-weight:600"':''}>${t.t}</td><td>${ok?when(x.decision.at):''}</td></tr>`}).join('')||'<tr><td colspan="10" class="hint">No cases in this view.</td></tr>'}</tbody></table></div>`;
+ <div class="tbw"><table class="ctab stab"><thead><tr><th>Assignee</th><th>Case ID</th><th>Submitted</th><th>Doctor</th><th>Patient</th><th>Clinic</th><th>Type</th><th>Status</th><th>Due</th><th>Approved</th></tr></thead><tbody>${list.map(x=>{const t=sla(x),f=x.form||{},a=asg(x),ok=x.decision&&x.decision.type==='approved';return`<tr data-k="${E(x._id)}" tabindex="0"><td>${a?`<span class="pill">${E(a.name)}</span>`:'<span class="hint">Unassigned</span>'}</td><td><b>${E(x.code)}</b></td><td>${when(x.created)}</td><td>${E((x.doctor||{}).name||'Doctor')}</td><td>${E(f.pn||'')}</td><td>${E(f.br||f.da||(x.doctor||{}).addr||'')}</td><td>${E(typeLabel(x))}</td><td><span class="pill">${E(x.status)}</span>${x.hold?' '+HOLDP:''}${caseMiss(x).length?' <small class="hint">records incomplete</small>':''}</td><td${t.o?' style="color:#E03131;font-weight:600"':''}>${t.t}</td><td>${ok?when(x.decision.at):''}</td></tr>`}).join('')||'<tr><td colspan="10" class="hint">No cases in this view.</td></tr>'}</tbody></table></div>`;
  keep.forEach(([id,v])=>{const x=document.getElementById(id);if(x){if(x.type==='checkbox'||x.type==='radio')x.checked=v;else x.value=v}});tmTotals();
 }
 /* ---- plan STL set: one drop area, arch + step read from the names, checked before upload ---- */
@@ -2310,7 +2324,7 @@ document.getElementById('staffbody').addEventListener('click',async e=>{const t=
  try{if(a==='assign'){const k=$('sas').value;await ipatch(c,{assignee:k?{uid:k,name:STAFF[k].name}:null},k?'Assigned to '+STAFF[k].name:'Unassigned')}
  else if(a==='claim')await ipatch(c,{assignee:{uid:UID,name:by}},'Assigned to self')
  else if(a==='next'){const n=NEXT[c.status];if(n&&canNext(c)){await cref(c).update({status:n[0],log:log(c,n[0],n[0]==='Manufacturing'&&c.plan?{v:c.plan.v}:null),msgs:(c.msgs||[]).concat({w:'staff',t:n[2],at:Date.now()})});await ipatch(c,{},'Status: '+n[0])}}
- else if(a==='status'){const nv=$('sst').value;if(locked(c)&&!LOCKST.includes(nv)){toast('The doctor approved this plan. To go back to planning, use “Reopen the plan” in the plan section.');t.disabled=false;return}
+ else if(a==='status'){const nv=$('sst').value;if(!locked(c)&&LOCKST.includes(nv)&&!isAdm()){toast('Only the doctor’s approval moves a case to Approved or a later step.');t.disabled=false;return}if(locked(c)&&!LOCKST.includes(nv)){toast('The doctor approved this plan. To go back to planning, use “Reopen the plan” in the plan section.');t.disabled=false;return}
   await cref(c).update({status:nv,log:log(c,nv)});await ipatch(c,{},'Status set to '+nv)}
  else if(a==='reopen'){const why=$('xro').value.trim(),v=(c.decision||{}).v||(c.plan||{}).v||'',vt=v?' (version '+v+')':'';if(!why){toast('Write the reason for reopening the plan first.');$('xro').focus();t.disabled=false;return}
   await cref(c).update({status:'Treatment planning',log:log({log:log(c,'Plan reopened',v?{v,why}:{why}),_demo:c._demo},'Treatment planning'),msgs:(c.msgs||[]).concat({w:'staff',t:'Alignora reopened the approved plan'+vt+': '+why+' Manufacturing of that version has stopped. A new version will be sent for your approval.',at:Date.now()})});
@@ -2981,10 +2995,10 @@ const I18N=(()=>{const ATT=['placeholder','aria-label','title','alt'],TN=new Wea
    A report is saved in inbox/{sender id} with k:'fb' and is listed for admins on the staff page. The page cannot send email;
    that needs the real website. Technical details (page, role, case, browser, recent error messages) are attached only if
    the sender ticks the consent box; the form shows exactly what would be sent. No patient names or files are included. ---- */
-const FBLOG={err:[],trail:[String(location.hash||'#home').slice(0,80)]};
+const fbHash=()=>{const h=String(location.hash||'#home');return /token|^#error|code=/i.test(h)?'#sign-in-link':h.slice(0,80)},FBLOG={err:[],trail:[fbHash()]};
 addEventListener('error',e=>{FBLOG.err.push(String(e.message||'error').slice(0,160)+(e.lineno?' (line '+e.lineno+')':''));FBLOG.err=FBLOG.err.slice(-8)});
 addEventListener('unhandledrejection',e=>{FBLOG.err.push(String(e.reason&&(e.reason.message||e.reason.code)||e.reason||'error').slice(0,160));FBLOG.err=FBLOG.err.slice(-8)});
-const fbPage=()=>String(location.hash||'#home').slice(0,80);
+const fbPage=fbHash;
 addEventListener('hashchange',()=>{FBLOG.trail.push(fbPage());FBLOG.trail=FBLOG.trail.slice(-6)});
 function fbCtx(){const m=/^#(?:c|s|view)-([\w.]+?)(?:-(?:plan|scans|draft))?$/.exec(location.hash||'');
  return{page:fbPage(),before:FBLOG.trail.slice(0,-1).slice(-4).join(' > '),role:REAL+(VU?' (viewing as a doctor)':''),case:m?m[1]:'',lang:(typeof I18N!=='undefined'&&I18N.get())||'en',
