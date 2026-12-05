@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-YqYTKOxkd3dnNB8WDkQse1cihZUrTOiLtNP4NtKvrqk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-ubDnsYPuostNLDQfdARZh9NlZTRIj3A8qVMJo+6wXGM=' 'sha256-+ZkAD5KyIft2qXUfC2yZbRX4l1ANwvvRRgVtAzXXadQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -145,7 +145,7 @@
   };
   window.claude = { use: async k => ({ user, db, assets, downloads })[k] };
   // The Request access form of a visitor who is not signed in: saved for the admins. The only thing a visitor can write.
-  window.sendAccess = async o => { const d = {}; for (const k of ['n', 's', 'l', 'c', 'e', 'p', 'co', 'ci', 'a']) if (o && o[k]) d[k] = String(o[k]).slice(0, 200); const { error } = await sb.from('access_requests').insert({ data: d }); const se = document.getElementById('seml'); if (!error && se && !se.value && d.e) se.value = d.e; return !error; };
+  window.sendAccess = async o => { const d = {}; for (const k of ['n', 's', 'l', 'c', 'e', 'p', 'co', 'ci', 'a', 'k']) if (o && o[k]) d[k] = String(o[k]).slice(0, 200); const { error } = await sb.from('access_requests').insert({ data: d }); const se = document.getElementById('seml'); if (!error && se && !se.value && d.e) se.value = d.e; return !error; };
 
   // ---------- signing in and out
   // A button in the header: "Sign in" opens a small box that asks for the email, sends the code and takes it; "Sign out" ends the session.
@@ -961,6 +961,13 @@ body[data-role="guest"].mcta #fbw #fbb{bottom:90px}
 body[data-role="guest"].mcta #fbw #fbp{bottom:142px}
 }
 @media print{#mcta{display:none!important}}
+/* Request access in two steps: .r1 = name, email, phone; .r2 = the rest (the form has class s2 on step 2) */
+#reg .r1,#reg .r2{display:grid;gap:16px}
+#reg.s2 .r1,#reg:not(.s2) .r2{display:none}
+#reg .rst{margin:0;font-size:13px;font-weight:700;color:var(--teal-text,var(--teal-d))}
+#reg .rsum{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px;overflow-wrap:anywhere}
+#reg .rsum .lnk{margin-inline-start:auto}
+#reg.done .r1,#reg.done .r2{display:none}
 </style>
 </head>
 <body data-role="guest">
@@ -1167,21 +1174,30 @@ body[data-role="guest"].mcta #fbw #fbp{bottom:142px}
 <section data-page="register" id="register"><div class="wrap" id="regnote" hidden><div class="ibar"><svg class="ii" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></svg><span>This page is for signed-in doctors. Sign in, or request access below.</span><button type="button" class="btn sm" id="regsi">Sign in</button><button type="button" class="lnk ibx" id="regx" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="wrap split">
   <div>
     <h2>Request doctor access</h2>
-    <p class="sub">Tell us about your clinic. Alignora checks your license, name, email and phone number, then invites your email to the portal.</p>
+    <p class="sub">Start with your name, email and phone. Alignora checks your license and details, then invites your email to the portal.</p>
     <div class="nx"><h3>What happens next</h3><ol><li>Send this form with a photo or PDF of your license.</li><li>Alignora checks your license and details.</li><li>You get an email invitation to sign in to the portal.</li></ol></div>
   </div>
   <form id="reg" novalidate>
-    <div class="row"><label>Full name<input name="n" required autocomplete="name" autocapitalize="words" maxlength="120" dir="auto"></label>
-    <label>Dental specialty<select name="s"><option>Orthodontics</option><option>General dentistry</option><option>Other</option></select></label></div>
-    <div class="row"><label>License / registration number<input name="l" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" dir="ltr"></label>
-    <label>Clinic name<input name="c" required autocomplete="organization" maxlength="160" dir="auto"></label></div>
+    <div class="r1">
+    <p class="rst">Step 1 of 2</p>
+    <label>Full name<input name="n" required autocomplete="name" autocapitalize="words" maxlength="120" dir="auto"></label>
     <div class="row"><label>Email<input type="email" name="e" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="200" dir="ltr"></label>
     <label>Phone<input type="tel" name="p" required autocomplete="tel" inputmode="tel" maxlength="30" dir="ltr"></label></div>
+    <button class="btn" type="submit"><span class="bt">Continue</span><span class="bs" hidden><span class="spin" aria-hidden="true"></span>Sending…</span></button>
+    <p class="hint" style="margin:0">Next: your license and clinic details.</p>
+    </div>
+    <div class="r2">
+    <p class="rst">Step 2 of 2</p>
+    <p class="rsum"><span id="regsum" dir="auto"></span><button type="button" class="lnk" id="regb">Change</button></p>
+    <div class="row"><label>Dental specialty<select name="s"><option>Orthodontics</option><option>General dentistry</option><option>Other</option></select></label>
+    <label>License / registration number<input name="l" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" dir="ltr"></label></div>
+    <label>Clinic name<input name="c" required autocomplete="organization" maxlength="160" dir="auto"></label>
     <div class="row"><label>Country<input name="co" required autocomplete="country-name" maxlength="80" dir="auto"></label><label>City<input name="ci" required autocomplete="address-level2" maxlength="80" dir="auto"></label></div>
     <label>Clinic address<input name="a" autocomplete="street-address" maxlength="200" dir="auto"></label>
     <p class="hint" style="margin:0">Have a photo or PDF of your dental license ready: you send it with the request in the next step.</p>
     <label class="chk"><input type="checkbox" required>I confirm I am a licensed dentist or orthodontist and the details above are correct.</label>
     <button class="btn" type="submit"><span class="bt">Send access request</span><span class="bs" hidden><span class="spin" aria-hidden="true"></span>Sending…</span></button>
+    </div>
     <div class="ok" id="regok" role="status"></div>
   </form>
 </div></section>
@@ -1264,13 +1280,24 @@ document.getElementById('con').addEventListener('submit',async e=>{e.preventDefa
 // Request access: on the real website the request is saved for Alignora's admins (window.sendAccess, set by the connection layer). Where that is
 // not possible (the pilot page, or the save fails), the page prepares the request as text to send by WhatsApp or email.
 function regClear(x){const lb=x.closest('label'),q=lb&&lb.querySelector(':scope>.ferr');if(q)q.remove();x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')}
-function regInvalid(f){let first=null;[...f.querySelectorAll('input,select,textarea')].forEach((x,i)=>{if(!x.willValidate||x.type==='submit'||x.type==='button')return;regClear(x);if(x.checkValidity())return;const lb=x.closest('label');if(!lb)return;const q=document.createElement('p');q.className='ferr';q.id=(f.id||'f')+'-ferr'+i;q.textContent=x.type==='checkbox'?'Please tick this box to continue.':x.type==='email'?'Enter a valid email address.':'Please fill in this field.';lb.appendChild(q);x.setAttribute('aria-invalid','true');x.setAttribute('aria-describedby',q.id);if(!first)first=x});if(first)first.focus()}
+function regInvalid(f,only){let first=null;[...f.querySelectorAll('input,select,textarea')].forEach((x,i)=>{if(only&&!only.includes(x.name))return;if(!x.willValidate||x.type==='submit'||x.type==='button')return;regClear(x);if(x.checkValidity())return;const lb=x.closest('label');if(!lb)return;const q=document.createElement('p');q.className='ferr';q.id=(f.id||'f')+'-ferr'+i;q.textContent=x.type==='checkbox'?'Please tick this box to continue.':x.type==='email'?'Enter a valid email address.':'Please fill in this field.';lb.appendChild(q);x.setAttribute('aria-invalid','true');x.setAttribute('aria-describedby',q.id);if(!first)first=x});if(first)first.focus();return !!first}
 function regBusy(b,on){const t=b.querySelector&&b.querySelector('.bt'),u=b.querySelector&&b.querySelector('.bs');if(t&&u){b.setAttribute('aria-busy',on?'true':'false');t.hidden=on;u.hidden=!on}}
 document.getElementById('reg').addEventListener('input',e=>{const x=e.target;if(x.getAttribute('aria-invalid')&&x.checkValidity())regClear(x)});
-document.getElementById('reg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,o=document.getElementById('regok');if(!f.checkValidity()){regInvalid(f);return}
+// Two steps. Step 1 (name, email, phone) is saved at once where the site can save (window.sendAccess), so Alignora has the contact even
+// if the visitor stops there; step 2 sends the whole form with the same random token (RK), and the database adds it to the same request.
+let RS=1,RK='';try{RK=sessionStorage.getItem('alg_rk')||''}catch(e){}
+if(!RK){try{RK=crypto.randomUUID()}catch(e){RK=String(Math.random()).slice(2)+String(Date.now())+String(Math.random()).slice(2)}try{sessionStorage.setItem('alg_rk',RK)}catch(e){}}
+function regStep(f,n,focus){RS=n;try{if(f.classList)f.classList.toggle('s2',n===2);if(n===2){const s=document.getElementById('regsum');if(s)s.textContent=f.elements.n.value.trim()+' · '+f.elements.e.value.trim()}
+ if(focus){const x=f.elements[n===2?'l':'n'];if(x&&x.focus)x.focus({preventScroll:true});const r=document.getElementById('register');if(r&&typeof secScroll==='function')secScroll(f)}}catch(e){}}
+{const bk=document.getElementById('regb');if(bk)bk.addEventListener('click',()=>regStep(document.getElementById('reg'),1,true))}
+document.getElementById('reg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,o=document.getElementById('regok');
+ if(RS===1){if(['n','e','p'].some(k=>!f.elements[k].checkValidity())){regInvalid(f,['n','e','p']);return}
+  if(window.sendAccess){const b=f.querySelector('.r1 button[type=submit]')||f.querySelector('button[type=submit]');b.disabled=true;regBusy(b,true);try{await window.sendAccess({n:f.elements.n.value.trim(),e:f.elements.e.value.trim(),p:f.elements.p.value.trim(),k:RK})}catch(x){}b.disabled=false;regBusy(b,false)}
+  regStep(f,2,true);return}
+ if(!f.checkValidity()){regInvalid(f);return}
  const v=n=>f.elements[n].value.trim(),t=['Alignora: request for doctor access','Name: '+v('n'),'Specialty: '+v('s'),'License / registration number: '+v('l'),'Clinic: '+v('c'),'Email: '+v('e'),'Phone: '+v('p'),'City: '+v('ci')+', '+v('co'),v('a')?'Address: '+v('a'):''].filter(Boolean).join('\n');
- if(window.sendAccess){const b=f.querySelector('button[type=submit]');let sent=false;b.disabled=true;regBusy(b,true);try{sent=!!(await window.sendAccess({n:v('n'),s:v('s'),l:v('l'),c:v('c'),e:v('e'),p:v('p'),co:v('co'),ci:v('ci'),a:v('a')}))}catch(x){}b.disabled=false;regBusy(b,false);
-  if(sent){o.innerHTML='<svg class="okic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><b>Request sent.</b><br>One more step: send a photo or PDF of your dental license by WhatsApp or email. Alignora checks your details, then invites your email to the portal.<br><a class="btn ghost sm" style="margin-top:10px" href="https://wa.me/message/FXPFD3DDAZY3F1" target="_blank" rel="noopener noreferrer">Open WhatsApp</a> <a class="btn ghost sm" style="margin-top:10px" href="mailto:alignora.dds@gmail.com?subject='+encodeURIComponent('Alignora: dental license for my access request')+'" target="_blank" rel="noopener noreferrer">Send by email</a>';o.style.display='block';f.reset();f.classList.add('done');o.tabIndex=-1;try{o.focus({preventScroll:true})}catch(x){}secScroll(o);return}}
+ if(window.sendAccess){const b=f.querySelector('.r2 button[type=submit]')||f.querySelector('button[type=submit]');let sent=false;b.disabled=true;regBusy(b,true);try{sent=!!(await window.sendAccess({n:v('n'),s:v('s'),l:v('l'),c:v('c'),e:v('e'),p:v('p'),co:v('co'),ci:v('ci'),a:v('a'),k:RK}))}catch(x){}b.disabled=false;regBusy(b,false);
+  if(sent){o.innerHTML='<svg class="okic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><b>Request sent.</b><br>One more step: send a photo or PDF of your dental license by WhatsApp or email. Alignora checks your details, then invites your email to the portal.<br><a class="btn ghost sm" style="margin-top:10px" href="https://wa.me/message/FXPFD3DDAZY3F1" target="_blank" rel="noopener noreferrer">Open WhatsApp</a> <a class="btn ghost sm" style="margin-top:10px" href="mailto:alignora.dds@gmail.com?subject='+encodeURIComponent('Alignora: dental license for my access request')+'" target="_blank" rel="noopener noreferrer">Send by email</a>';o.style.display='block';f.reset();regStep(f,1);f.classList.add('done');o.tabIndex=-1;try{o.focus({preventScroll:true})}catch(x){}secScroll(o);return}}
  o.innerHTML='<b>One more step: send this request to Alignora.</b><br>Copy it and send it by WhatsApp, or by email to alignora.dds@gmail.com, with a photo of your license. Alignora then invites your email to the portal.<textarea id="regtxt" rows="9" readonly style="margin:10px 0"></textarea><button type="button" class="btn sm" id="regcp">Copy the request</button> <a class="btn ghost sm" href="https://wa.me/message/FXPFD3DDAZY3F1" target="_blank" rel="noopener noreferrer">Open WhatsApp</a> <a class="btn ghost sm" id="regml" target="_blank" rel="noopener noreferrer">Send by email</a>';
  const x=document.getElementById('regtxt'),c=document.getElementById('regcp');x.value=t;o.style.display='block';
  // Send by email opens the visitor's own mail program with the address, the subject and the request already written (nothing is sent by the page).
@@ -2527,7 +2554,7 @@ function teamHTML(){const ks=Object.keys(STAFF);
  return`<details class="fs" style="margin-bottom:18px"${SOPEN.team?' open':''}><summary><b>Team</b> <span class="hint">(admin only) · ${ks.length} staff${ARQ.length?' · '+ARQ.length+' access request'+(ARQ.length>1?'s':'')+' waiting':''}</span></summary>
  <div class="tbw"><table class="ctab"><thead><tr><th>Name</th><th>Role</th><th></th></tr></thead><tbody>${ks.map(k=>`<tr><td><input id="tn_${E(k)}" autocomplete="off" maxlength="120" value="${E(STAFF[k].name||'')}" aria-label="Name"></td><td><select id="tr_${E(k)}">${opt(ROLES,STAFF[k].role)}</select></td><td><button class="btn sm" data-s="tsave" data-u="${E(k)}">Save</button>${k===UID?'':` <button class="btn ghost sm" data-s="tdel" data-u="${E(k)}">Remove</button>`}${USR&&USR.mfa?(MFAW.includes(k)?` <span class="pill">Second step on</span> <button class="btn ghost sm" data-s="t2reset" data-u="${E(k)}">Reset it</button>`:' <span class="hint">no second step</span>'):''}</td></tr>`).join('')}</tbody></table></div>
  <details style="border:0;padding:0;margin-top:10px"><summary style="font:600 14px Figtree">What each role can do</summary><ul>${ROLEDO.map(r=>`<li><b>${E(r[0])}:</b> ${E(r[1])}</li>`).join('')}</ul></details>
- ${ARQ.length?`<p style="margin:14px 0 6px"><b>Access requests</b> <span class="hint">(${ARQ.length} waiting)</span></p><p class="hint" style="margin:0 0 8px">Check the license, name, email and phone before inviting. Inviting sends the email and opens the portal to that address as a doctor.</p><ul>${ARQ.map(q=>`<li style="margin-bottom:10px"><b>${E(q.n||'Someone')}</b> <span class="hint">${E(q.s||'')} · asked ${when(q.at)}</span><div>License / registration number: <b>${E(q.l||'not given')}</b> · Clinic: ${E(q.c||'not given')}</div><div><span dir="ltr">${E(q.e||'')}</span> · <span dir="ltr">${E(q.p||'')}</span> · ${E([q.ci,q.co].filter(Boolean).join(', '))}${q.a?' · '+E(q.a):''}</div><button class="btn sm" data-s="arok" data-u="${E(q.id)}">Invite as a doctor</button> <button class="btn ghost sm" data-s="arno" data-u="${E(q.id)}">Dismiss</button></li>`).join('')}</ul>`:''}
+ ${ARQ.length?`<p style="margin:14px 0 6px"><b>Access requests</b> <span class="hint">(${ARQ.length} waiting)</span></p><p class="hint" style="margin:0 0 8px">Check the license, name, email and phone before inviting. Inviting sends the email and opens the portal to that address as a doctor.</p><ul>${ARQ.map(q=>`<li style="margin-bottom:10px"><b>${E(q.n||'Someone')}</b> <span class="hint">${E(q.s||'')} · asked ${when(q.at)}</span>${q.l?'':' <span class="pill">First step only: contact details, no license yet</span>'}<div>License / registration number: <b>${E(q.l||'not given')}</b> · Clinic: ${E(q.c||'not given')}</div><div><span dir="ltr">${E(q.e||'')}</span> · <span dir="ltr">${E(q.p||'')}</span> · ${E([q.ci,q.co].filter(Boolean).join(', '))}${q.a?' · '+E(q.a):''}</div><button class="btn sm" data-s="arok" data-u="${E(q.id)}">Invite as a doctor</button> <button class="btn ghost sm" data-s="arno" data-u="${E(q.id)}">Dismiss</button></li>`).join('')}</ul>`:''}
  ${USR&&USR.invite?`<p style="margin:14px 0 6px"><b>Invite a person</b></p><p class="hint" style="margin:0 0 8px">They get an email asking them to open this site and sign in with that address. A doctor needs nothing more. For a staff member, choose the role.</p>
  <div class="g" style="grid-template-columns:1fr 1fr"><input id="ti_e" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="Email address" aria-label="Email address of the person to invite"><select id="ti_r" aria-label="Invite as"><option value="">Doctor (no staff role)</option>${opt(ROLES,'')}</select><input id="ti_n" autocomplete="off" autocapitalize="words" maxlength="120" placeholder="Name (staff only)" aria-label="Name of the staff member"><button class="btn sm" data-s="tinv">Send invitation</button></div>
  <p style="margin:14px 0 6px"><b>Give a role to someone who already has an account</b></p>`:`<p style="margin:14px 0 6px"><b>Add a staff member</b></p><ol class="hint" style="margin:0 0 10px;padding-left:20px"><li>Share this page with them as an <b>Editor</b> (the page's Share menu; only the page owner can do this).</li><li>When they open the Staff area they appear under <b>Waiting for a role</b> below. Choose their role and press Add. You can also find them with the search.</li></ol>`}
@@ -3114,7 +3141,6 @@ const AR={"Skip to content":"انتقل إلى المحتوى",
  "How will I know where my case is?":"كيف أعرف أين وصلت حالتي؟",
  "Each case shows its status on the website, from Submitted to Delivered, with a message at every step. Email notifications are planned.":"تظهر حالة كل طلب على الموقع، من «تم الإرسال» حتى «تم التسليم»، مع رسالة عند كل خطوة. إشعارات البريد الإلكتروني قيد الإعداد.",
  // request access
- "Tell us about your clinic. Alignora checks your license, name, email and phone number, then invites your email to the portal.":"عرّفنا بعيادتك. تتحقق Alignora من الترخيص والاسم والبريد الإلكتروني ورقم الهاتف، ثم تدعو بريدك الإلكتروني إلى البوابة.",
  "Full name":"الاسم الكامل",
  "Dental specialty":"التخصص",
  "Orthodontics":"تقويم الأسنان",
@@ -3129,6 +3155,12 @@ const AR={"Skip to content":"انتقل إلى المحتوى",
  "Have a photo or PDF of your dental license ready: you send it with the request in the next step.":"جهّز صورة أو ملف PDF من ترخيص مزاولة المهنة: سترسله مع الطلب في الخطوة التالية.",
  "I confirm I am a licensed dentist or orthodontist and the details above are correct.":"أقرّ بأنني طبيب أسنان أو أخصائي تقويم مرخَّص، وبأن البيانات أعلاه صحيحة.",
  "Send access request":"إرسال طلب الحساب",
+ "Step 1 of 2":"الخطوة 1 من 2",
+ "Step 2 of 2":"الخطوة 2 من 2",
+ "Continue":"متابعة",
+ "Change":"تغيير",
+ "Next: your license and clinic details.":"التالي: بيانات الترخيص والعيادة.",
+ "Start with your name, email and phone. Alignora checks your license and details, then invites your email to the portal.":"ابدأ باسمك وبريدك الإلكتروني ورقم هاتفك. تراجع Alignora ترخيصك وبياناتك، ثم تدعو بريدك الإلكتروني إلى البوابة.",
  "One more step: send this request to Alignora.":"خطوة أخيرة: أرسل هذا الطلب إلى Alignora.",
  "Copy it and send it by WhatsApp, or by email to alignora.dds@gmail.com, with a photo of your license. Alignora then invites your email to the portal.":"انسخه وأرسله عبر واتساب، أو بالبريد الإلكتروني إلى alignora.dds@gmail.com، مع صورة من ترخيصك. بعدها تدعو Alignora بريدك الإلكتروني إلى البوابة.",
  "Copy the request":"نسخ الطلب",
