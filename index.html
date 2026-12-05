@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-pQM5ql4Z1oz77VDVCmQ6LN6kIRJIuM0OXJwYG0Rmj2s=' 'sha256-Dr9nHkEeoDZZpo0pbpKljRd/eXaH40vGQ9OYecEziPE=' 'sha256-eW2mQtB4CySqlqJGf3QSIE26S3bF7fkiqyrhno7VnKg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-pQM5ql4Z1oz77VDVCmQ6LN6kIRJIuM0OXJwYG0Rmj2s=' 'sha256-Dr9nHkEeoDZZpo0pbpKljRd/eXaH40vGQ9OYecEziPE=' 'sha256-x3FoOND8RAqexwWwZsniA5PKdFN6C0sRrHdxtHnkMNE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -793,6 +793,8 @@ body.onapp .offapp{display:none!important}
 header .wrap{justify-content:space-between}
 #sbtn{white-space:nowrap}
 @media screen{body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}main{flex:1 0 auto}}
+/* Request access: the trap field robots fill and people never see */
+.hpf{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 </style>
 </head>
 <body data-role="guest">
@@ -876,6 +878,7 @@ header .wrap{justify-content:space-between}
     <div class="nx"><h3>What happens next</h3><ol><li>Send this form with a photo or PDF of your license.</li><li>Alignora checks your license and details.</li><li>You get an email invitation to sign in to the portal.</li></ol></div>
   </div>
   <form id="reg" novalidate>
+    <div class="hpf" aria-hidden="true"><label>Website<input name="hp_web" tabindex="-1" autocomplete="off"></label></div>
     <div class="r1">
     <p class="rst">Step 1 of 2</p>
     <label>Full name<input name="n" required autocomplete="name" autocapitalize="words" maxlength="120" dir="auto"></label>
@@ -964,17 +967,22 @@ document.getElementById('reg').addEventListener('input',e=>{const x=e.target;if(
 // Two steps. Step 1 (name, email, phone) is saved at once where the site can save (window.sendAccess), so Alignora has the contact even
 // if the visitor stops there; step 2 sends the whole form with the same random token (RK), and the database adds it to the same request.
 let RS=1,RK='';try{RK=sessionStorage.getItem('alg_rk')||''}catch(e){}
+// Robots: a request is not saved when the trap field is filled, or when a step is sent less than 3 seconds after it appeared
+// (page load for step 1, the switch for step 2); no person types a name, email and phone that fast. Nothing tells the robot:
+// step 1 still moves on, and step 2 shows the copy / WhatsApp / email way, so a person caught by mistake can still send it.
+let RT=Date.now(),RBOT=0;
+function regBot(f){try{if(f.elements.hp_web&&f.elements.hp_web.value)RBOT=1;if(Date.now()-RT<3000)RBOT=1}catch(e){}return !!RBOT}
 if(!RK){try{RK=crypto.randomUUID()}catch(e){RK=String(Math.random()).slice(2)+String(Date.now())+String(Math.random()).slice(2)}try{sessionStorage.setItem('alg_rk',RK)}catch(e){}}
-function regStep(f,n,focus){RS=n;try{if(f.classList)f.classList.toggle('s2',n===2);if(n===2){const s=document.getElementById('regsum');if(s)s.textContent=f.elements.n.value.trim()+' · '+f.elements.e.value.trim()}
+function regStep(f,n,focus){RS=n;RT=Date.now();try{if(f.classList)f.classList.toggle('s2',n===2);if(n===2){const s=document.getElementById('regsum');if(s)s.textContent=f.elements.n.value.trim()+' · '+f.elements.e.value.trim()}
  if(focus){const x=f.elements[n===2?'l':'n'];if(x&&x.focus)x.focus({preventScroll:true});const r=document.getElementById('register');if(r&&typeof secScroll==='function')secScroll(f)}}catch(e){}}
 {const bk=document.getElementById('regb');if(bk)bk.addEventListener('click',()=>regStep(document.getElementById('reg'),1,true))}
 document.getElementById('reg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,o=document.getElementById('regok');
  if(RS===1){if(['n','e','p'].some(k=>!f.elements[k].checkValidity())){regInvalid(f,['n','e','p']);return}
-  if(window.sendAccess){const b=f.querySelector('.r1 button[type=submit]')||f.querySelector('button[type=submit]');b.disabled=true;regBusy(b,true);try{await window.sendAccess({n:f.elements.n.value.trim(),e:f.elements.e.value.trim(),p:f.elements.p.value.trim(),k:RK})}catch(x){}b.disabled=false;regBusy(b,false)}
+  if(window.sendAccess&&!regBot(f)){const b=f.querySelector('.r1 button[type=submit]')||f.querySelector('button[type=submit]');b.disabled=true;regBusy(b,true);try{await window.sendAccess({n:f.elements.n.value.trim(),e:f.elements.e.value.trim(),p:f.elements.p.value.trim(),k:RK})}catch(x){}b.disabled=false;regBusy(b,false)}
   regStep(f,2,true);return}
  if(!f.checkValidity()){regInvalid(f);return}
  const v=n=>f.elements[n].value.trim(),t=['Alignora: request for doctor access','Name: '+v('n'),'Specialty: '+v('s'),'License / registration number: '+v('l'),'Clinic: '+v('c'),'Email: '+v('e'),'Phone: '+v('p'),'City: '+v('ci')+', '+v('co'),v('a')?'Address: '+v('a'):''].filter(Boolean).join('\n');
- if(window.sendAccess){const b=f.querySelector('.r2 button[type=submit]')||f.querySelector('button[type=submit]');let sent=false;b.disabled=true;regBusy(b,true);try{sent=!!(await window.sendAccess({n:v('n'),s:v('s'),l:v('l'),c:v('c'),e:v('e'),p:v('p'),co:v('co'),ci:v('ci'),a:v('a'),k:RK}))}catch(x){}b.disabled=false;regBusy(b,false);
+ if(window.sendAccess){const b=f.querySelector('.r2 button[type=submit]')||f.querySelector('button[type=submit]');let sent=false;b.disabled=true;regBusy(b,true);try{if(!regBot(f))sent=!!(await window.sendAccess({n:v('n'),s:v('s'),l:v('l'),c:v('c'),e:v('e'),p:v('p'),co:v('co'),ci:v('ci'),a:v('a'),k:RK}))}catch(x){}b.disabled=false;regBusy(b,false);
   if(sent){o.innerHTML='<svg class="okic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><b>Request sent.</b><br>One more step: send a photo or PDF of your dental license by WhatsApp or email. Alignora checks your details, then invites your email to the portal.<br><a class="btn ghost sm" style="margin-top:10px" href="https://wa.me/message/FXPFD3DDAZY3F1" target="_blank" rel="noopener noreferrer">Open WhatsApp</a> <a class="btn ghost sm" style="margin-top:10px" href="mailto:alignora.dds@gmail.com?subject='+encodeURIComponent('Alignora: dental license for my access request')+'" target="_blank" rel="noopener noreferrer">Send by email</a>';o.style.display='block';f.reset();regStep(f,1);f.classList.add('done');o.tabIndex=-1;try{o.focus({preventScroll:true})}catch(x){}secScroll(o);return}}
  o.innerHTML='<b>One more step: send this request to Alignora.</b><br>Copy it and send it by WhatsApp, or by email to alignora.dds@gmail.com, with a photo of your license. Alignora then invites your email to the portal.<textarea id="regtxt" rows="9" readonly style="margin:10px 0"></textarea><button type="button" class="btn sm" id="regcp">Copy the request</button> <a class="btn ghost sm" href="https://wa.me/message/FXPFD3DDAZY3F1" target="_blank" rel="noopener noreferrer">Open WhatsApp</a> <a class="btn ghost sm" id="regml" target="_blank" rel="noopener noreferrer">Send by email</a>';
  const x=document.getElementById('regtxt'),c=document.getElementById('regcp');x.value=t;o.style.display='block';
