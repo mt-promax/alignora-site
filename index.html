@@ -984,6 +984,11 @@ body[data-role="guest"].mcta #fbw #fbp{bottom:142px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #thb .i-sun{display:block}:root:not([data-theme="light"]) #thb .i-moon{display:none}}
 @media(max-width:560px){body:not([data-role="guest"]) .hb #thb{display:none!important}}
 @media print{#thb{display:none!important}}
+/* even gaps on the home page: heading to text 20px, text to content 44px (32px on phones) */
+main [data-page="home"] h2+.sub,main #aim h2+.big{margin-top:20px}
+main #aim .trio,main #how .flow,main #doctors .feat,main #treat .tx,main #results .bafig{margin-top:44px}
+@media(max-width:640px){main #aim .trio,main #how .flow,main #doctors .feat,main #treat .tx,main #results .bafig{margin-top:32px}
+main .hero{padding-top:72px;padding-bottom:64px}}
 </style>
 </head>
 <body data-role="guest">
