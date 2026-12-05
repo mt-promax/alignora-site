@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-tRzOaP5Z7ZvmIFJBXC4IPISvRiYsUZWqgDUrIhKlyuc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-KC0kzPJ3wTowyTE2WmQnIdoqlXra7uI7RkfhNlsLvX8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -924,6 +924,26 @@ main,#cf .fs{scroll-margin-top:0}
 /* round 11: white on the dark theme's light teal fails contrast; use the dark ink there */
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .steps .done span,:root:not([data-theme="light"]) #cf .fs legend[data-sn]::before{color:#06223A}}
 :root[data-theme="dark"] .steps .done span,:root[data-theme="dark"] #cf .fs legend[data-sn]::before{color:#06223A}
+/* ---- UX pass round 12 ---- */
+#cf .fs legend[data-sk]::before{display:none}
+#cf .chks[role="radiogroup"]{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+#cf .chks[role="radiogroup"]>span:first-child{flex:0 0 100%;font-weight:600;font-size:15px;color:var(--ink);margin-bottom:2px}
+#cf .chks[role="radiogroup"]:has(input[required])>span:first-child::after{content:"*";color:var(--errc,#B3261E);font-weight:700;margin-inline-start:2px}
+#cf .chks[role="radiogroup"]>.rq{display:none}
+#cf .chks[role="radiogroup"]>.chk{min-height:40px;padding-block:0;gap:8px;align-items:center}
+#cf .chks[role="radiogroup"] input[type=radio]{width:20px;height:20px;margin:0;accent-color:var(--teal-d)}
+#cf .chks[role="radiogroup"]>.ferr{flex:0 0 100%;margin-top:4px}
+.chk.bad{display:inline-flex;width:fit-content;max-width:100%}
+#review .feat{gap:16px}
+#review .feat li{align-items:flex-start;gap:14px}
+#review .feat li>.ic{margin:0}
+#review .card,#security .card{border-radius:16px;padding:24px;border:1px solid var(--line);background:var(--surface);box-shadow:none}
+#review .card+.card{margin-top:16px!important}
+#security .grid{gap:16px}
+#review .card .ic,#security .card .ic{color:var(--teal-text);margin-bottom:12px}
+#review .feat .ic{color:var(--teal-text)}
+#review .rev span{border:0;background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal-d);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+#security .hint b{color:var(--muted);font-weight:600;font-size:13px;text-transform:none;margin-inline-end:2px}
 </style>
 </head>
 <body data-role="guest">
@@ -1021,18 +1041,18 @@ main,#cf .fs{scroll-margin-top:0}
     <h2>Review the setup in your browser</h2>
     <p class="sub">Open the 3D setup, move through each stage and decide. Revisions stay inside Alignora and every new version is kept.</p>
     <ul class="feat">
-      <li><div><b>See each stage</b><span>Initial and final positions, movement per stage, IPR, attachments, elastics, extraction spaces and arch form.</span></div></li>
-      <li><div><b>Three clear actions</b><span>Approve setup, request revision, or add a comment.</span></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14"/></svg><div><b>See each stage</b><span>Initial and final positions, movement per stage, IPR, attachments, elastics, extraction spaces and arch form.</span></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><div><b>Three clear actions</b><span>Approve setup, request revision, or add a comment.</span></div></li>
     </ul>
   </div>
   <div>
     <div class="card">
-      <h3>Request a revision</h3>
+      <svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5l.7-2.8 5.6-5.6a1.4 1.4 0 0 1 2 2l-5.6 5.6z"/></svg><h3>Request a revision</h3>
       <p>Choose a reason, add instructions and optionally attach an annotation. The planner updates the setup and you review the new version.</p>
       <div class="rev"><span>Tooth movement</span><span>Attachment</span><span>IPR</span><span>Occlusion</span><span>Midline</span><span>Overjet</span><span>Overbite</span><span>Other</span></div>
     </div>
     <div class="card" style="margin-top:20px">
-      <h3>Explicit manufacturing approval</h3>
+      <svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2.3 1.6 2.8-.2 1 2.6 2.3 1.6-.8 2.7.8 2.7-2.3 1.6-1 2.6-2.8-.2L12 21l-2.3-1.6-2.8.2-1-2.6-2.3-1.6.8-2.7-.8-2.7 2.3-1.6 1-2.6 2.8.2z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><h3>Explicit manufacturing approval</h3>
       <p>You confirm your review, then approve. Alignora stores your identity, the date and time, and the setup version, with a full audit trail.</p>
     </div>
   </div>
@@ -1055,9 +1075,9 @@ main,#cf .fs{scroll-margin-top:0}
 <section data-page="demo" id="security" dir="ltr" lang="en" data-noi18n><div class="wrap">
   <h2>Built for patient records</h2>
   <div class="grid">
-    <div class="card"><h3>Protected files</h3><p>HTTPS, encryption in transit and at rest, and secure cloud storage.</p><p class="hint"><b>Planned:</b> automatic backups.</p></div>
-    <div class="card"><h3>Controlled access</h3><p>Role-based permissions: each doctor sees only their own cases, and staff see cases by role.</p><p class="hint"><b>Planned:</b> two-factor sign-in for staff and session management.</p></div>
-    <div class="card"><h3>Verified and logged</h3><p>Doctors are verified before they can submit, and actions are recorded in audit logs.</p></div>
+    <div class="card"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Protected files</h3><p>HTTPS, encryption in transit and at rest, and secure cloud storage.</p><p class="hint"><b>Planned:</b> automatic backups.</p></div>
+    <div class="card"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg><h3>Controlled access</h3><p>Role-based permissions: each doctor sees only their own cases, and staff see cases by role.</p><p class="hint"><b>Planned:</b> two-factor sign-in for staff and session management.</p></div>
+    <div class="card"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="4" width="12" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 13.5l2 2 4-4"/></svg><h3>Verified and logged</h3><p>Doctors are verified before they can submit, and actions are recorded in audit logs.</p></div>
   </div>
 </div></section>
 
@@ -1107,7 +1127,7 @@ main,#cf .fs{scroll-margin-top:0}
       <label>Patient's name or reference<input name="pn" required autocomplete="off" autocapitalize="words" maxlength="120" dir="auto"></label>
       <label>Date of birth<input type="date" name="pb" id="pbd" required autocomplete="off" min="1900-01-01"></label>
       <label>Date of submission<input type="date" name="ps" id="today" autocomplete="off"></label></div>
-      <div class="chks"><span style="font-weight:600">Gender</span><label class="chk"><input type="radio" name="g" value="Male" required>Male</label><label class="chk"><input type="radio" name="g" value="Female">Female</label></div></fieldset>
+      <div class="chks" role="radiogroup" aria-labelledby="gdl"><span style="font-weight:600" id="gdl">Gender</span><label class="chk"><input type="radio" name="g" value="Male" required>Male</label><label class="chk"><input type="radio" name="g" value="Female">Female</label></div></fieldset>
     <fieldset class="fs"><legend>Chief complaint and goals</legend>
       <label>Chief complaint<textarea rows="2" name="cc" required maxlength="2000" dir="auto"></textarea></label>
       <label>Treatment goals / instructions<textarea rows="3" name="tg" required maxlength="4000" dir="auto"></textarea></label></fieldset>
@@ -1271,7 +1291,7 @@ F[s.k]=s.m?F[s.k].concat(ok):(ok.length?ok.slice(0,1):F[s.k]);slots();
 if(bad.length)document.getElementById('e_'+s.k).textContent='Not added: '+bad.join(' ')});
 sl.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const[k,n]=b.dataset.r.split(':');F[k].splice(+n,1);slots()});
 const cf=document.getElementById('cf'),FS=[...cf.querySelectorAll('fieldset')],GR=[[0,1],[2,3],[4,5],[6],[7]],GN=['Doctor and patient','Diagnosis','Preferences','Records','Review'],bk=document.getElementById('bk'),nxt=document.getElementById('nxt'),sb=document.getElementById('sub'),wn=document.getElementById('warn');let ws=0;
-GR.forEach((g,gi)=>g.forEach(i=>{const lg=FS[i]&&FS[i].querySelector('legend');if(lg)lg.dataset.sn=gi+1}));
+GR.forEach((g,gi)=>g.forEach(i=>{const lg=FS[i]&&FS[i].querySelector('legend');if(lg){lg.dataset.sn=gi+1;if(g[0]!==i)lg.dataset.sk='1'}}));
 cf.querySelectorAll('[required]').forEach(x=>{if(x.type==='radio'&&x.closest('.chks')){const h=x.closest('.chks').querySelector('span');if(h&&!h.nextElementSibling.classList.contains('rq'))h.insertAdjacentHTML('afterend','<span class="rq" aria-hidden="true">*</span>');return}if(x.type==='checkbox')return;const l=x.closest('label');if(!l||l.querySelector('.rq'))return;const q=document.createElement('span');q.className='rq';q.setAttribute('aria-hidden','true');q.textContent=' *';l.insertBefore(q,x)});
 function wiz(){FS.forEach((f,i)=>f.hidden=!GR[ws].includes(i));
 document.getElementById('steps').innerHTML=GN.map((n,i)=>`<li class="${i<ws?'done':i===ws?'now':''}"${i===ws?' aria-current="step"':''}><span>${i<ws?'✓':i+1}</span>${n}</li>`).join('');{const cur=document.querySelector('#steps .now');if(cur&&cur.scrollIntoView&&matchMedia('(max-width:560px)').matches)cur.scrollIntoView({inline:'center',block:'nearest'})}
