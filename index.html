@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-KC0kzPJ3wTowyTE2WmQnIdoqlXra7uI7RkfhNlsLvX8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-VwF9PauIbCuekI5wfqIdTpgPgv6b7skV+eD7UUA5TLM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -1264,10 +1264,22 @@ const PT={results:'Before and after',register:'Request access',records:'Records'
 function route(){let gated=false;const k=(location.hash||'#home').slice(1);let p=PG[k]||(/^c-[\w.-]+$/.test(k)?'app':/^s-[\w.-]+$/.test(k)?'staff':/^view-[\w.-]+-(plan|scans|draft)$/.test(k)?'viewer':'home');
 if(document.body.dataset.role==='guest'&&!['home','register','results','demo'].includes(p)&&!(p==='viewer'&&/^view-demo-/.test(k))){gated=p==='case';p=gated?'register':'home'} // signed-out visitors: home page, Request access and the portal demo (with its 3D viewer) only; asking for the case form leads to Request access
 document.querySelectorAll('[data-page]').forEach(e=>e.hidden=e.dataset.page!==p);CURP=p;setTitle();{const n=document.getElementById('regnote');if(n)n.hidden=!(gated&&p==='register')}
-document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+p));
-{const cur=document.querySelector('nav a[aria-current]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({inline:'center',block:'nearest'})}
+navCur(p==='home'&&k!==p&&navHas(k)?k:p);
 window.onRoute&&window.onRoute(p);const el=document.getElementById(k);if(el&&!el.hidden&&k!==p&&k!=='home')secScroll(el);else scrollTo(0,0)}
 {const hd=document.querySelector('header');if(hd){const st=document.documentElement.style,set=()=>{if(st&&st.setProperty)st.setProperty('--hh',hd.offsetHeight+'px')};set();addEventListener('resize',set);if(window.ResizeObserver)new ResizeObserver(set).observe(hd)}}
+// The menu marks where the visitor is: the page, and on the home page the section in view (it follows scrolling and clicks).
+// The menu row itself is moved sideways with scrollBy, never scrollIntoView, so the page's own scrolling is not interrupted.
+function navHas(id){try{const a=document.querySelector('nav a[href="#'+id+'"]');return !!(a&&a.getClientRects().length)}catch(e){return false}}
+let NAVC='';
+function navCur(id){try{document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+id));if(id===NAVC)return;NAVC=id;
+ const cur=document.querySelector('nav a[aria-current]'),nv=cur&&cur.closest&&cur.closest('nav');if(!nv||!nv.scrollBy||nv.scrollWidth<=nv.clientWidth+1)return;
+ const r=cur.getBoundingClientRect(),n=nv.getBoundingClientRect();nv.scrollBy({left:r.left+r.width/2-(n.left+n.width/2),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}catch(e){}}
+{const SP=['how','doctors','treat','contact'];let tk=0;
+ const spy=()=>{tk=0;try{if(CURP!=='home')return;const hd=document.querySelector('header'),line=(hd?hd.offsetHeight:72)+48;let cur='home';
+  for(const id of SP){const el=document.getElementById(id);if(el&&!el.hidden&&navHas(id)&&el.getBoundingClientRect().top<=line)cur=id}
+  const de=document.documentElement;if(navHas('contact')&&scrollY>200&&innerHeight+scrollY>=de.scrollHeight-4)cur='contact';
+  navCur(cur)}catch(e){}};
+ addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(spy)},{passive:true})}
 function secScroll(el){el.scrollIntoView();const go=()=>{try{const m=parseFloat(getComputedStyle(el).scrollMarginTop)||0,d=el.getBoundingClientRect().top-m;if(Math.abs(d)>4)el.scrollIntoView()}catch(e){}};setTimeout(go,150);setTimeout(go,500)}
 addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;const h=a.getAttribute('href');if(!/^#(aim|how|doctors|treat|contact)$/.test(h))return;e.preventDefault();if(location.hash===h)route();else location.hash=h});
 addEventListener('hashchange',route);
