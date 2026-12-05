@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-ubDnsYPuostNLDQfdARZh9NlZTRIj3A8qVMJo+6wXGM=' 'sha256-04KvTqFOfVle+HAvZYHYRBzRSaeYbXnKW8+8nO0/btY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-rF4P4aYH3I48IH5cbZerJuN1JsSk3kSCb5Q/8tvqMV0=' 'sha256-X38OAM6ZRjvjYNDLQxL0k36kPBGZ6tbsI+FvZRLVJlc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -40,6 +40,12 @@
   const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const BUCKET = 'records', UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   let SES = null, ready = sb.auth.getSession().then(r => { SES = r.data.session; });
+    // Two addresses (see route() in the page): nobody is signed in on the public site. "Sign in" there leads to the portal's
+    // address, and a session left on the public site from before the split is ended there and the person is sent on.
+    const APPURL = 'https://app.alignora-dds.online/', ONSITE = (() => { try { return String(location.hostname || '').replace(/^www\./, '') === 'alignora-dds.online'; } catch (e) { return false; } })();
+    let moving = false;
+    const toApp = () => { const h = location.hash || ''; location.assign(APPURL + (/^#(app|staff|account|case|records|packages|faq|c-|s-|view-)/.test(h) ? h : '#app')); };
+    if (ONSITE) ready.then(() => { if (!SES) return; moving = true; Promise.resolve(sb.auth.signOut({ scope: 'local' })).catch(() => {}).then(toApp); });
   const uid = () => (SES && SES.user ? SES.user.id : null);
   const fail = (error, what) => { if (error) { const e = new Error(what + ': ' + (error.message || error.code || 'failed')); e.code = error.code || ''; throw e; } };
   let STAFF = null, STAFFFOR = '';
@@ -190,7 +196,7 @@
     // signed in: a short confirmation, then the box closes by itself
     const done = () => { ['s1w', 'scw', 's2w'].forEach(x => { $(x).hidden = true; }); hush(); $('sdlgt').textContent = ''; $('sstep').textContent = ''; $('scls').hidden = true; $('sok').hidden = false; sentTo = ''; setTimeout(() => { if (d.open) d.close(); }, 900); };
     let sentTo = '', sentAt = 0;   // where the last code went, so that a box closed by accident reopens on the code screen
-    b.addEventListener('click', async () => { if (uid()) { b.disabled = true; await sb.auth.signOut(); b.disabled = false; return; }
+    b.addEventListener('click', async () => { if (ONSITE) { toApp(); return; } if (uid()) { b.disabled = true; await sb.auth.signOut(); b.disabled = false; return; }
       if (sentTo && Date.now() - sentAt < 6e5 && $('seml').value.trim() === sentTo) step('c'); else step('e'); });
     $('scls').addEventListener('click', () => d.close()); $('sreq').addEventListener('click', () => d.close());
     // a click on the dimmed page around the box closes it
@@ -239,7 +245,8 @@
   // in this browser are removed (important on a shared clinic computer).
   const wipe = () => new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; r(); } }; try { const q = indexedDB.deleteDatabase('alignora-viewer'); q.onsuccess = q.onerror = q.onblocked = f; } catch (e) { f(); } setTimeout(f, 800); });
   sb.auth.onAuthStateChange((ev, s) => { const was = uid(); SES = s; STAFFFOR = ''; label(); if (was === uid()) return;
-    if (ev === 'SIGNED_OUT') wipe().then(() => location.reload());
+    if (moving) return;
+      if (ev === 'SIGNED_OUT') wipe().then(() => location.reload());
     else if (ev === 'SIGNED_IN') setTimeout(() => { if (typeof window.boot === 'function') window.boot(); if (onIn) onIn(); }, 0); });
 })();
 
@@ -989,6 +996,12 @@ main [data-page="home"] h2+.sub,main #aim h2+.big{margin-top:20px}
 main #aim .trio,main #how .flow,main #doctors .feat,main #treat .tx,main #results .bafig{margin-top:44px}
 @media(max-width:640px){main #aim .trio,main #how .flow,main #doctors .feat,main #treat .tx,main #results .bafig{margin-top:32px}
 main .hero{padding-top:72px;padding-bottom:64px}}
+/* the portal's own address (app.alignora-dds.online): a signed-out visitor sees only the sign-in page */
+#signin .wrap{max-width:600px;text-align:center}
+#signin h2,#signin .sub{margin-inline:auto}
+#signin .hero-cta{justify-content:center;margin-top:28px}
+#signin .hint{margin-top:28px}
+body.onapp[data-role="guest"] header nav,body.onapp[data-role="guest"] footer nav{display:none}
 </style>
 </head>
 <body data-role="guest">
@@ -1241,6 +1254,12 @@ main .hero{padding-top:72px;padding-bottom:64px}}
     <div class="ok" id="conok" role="status" aria-live="polite"></div>
   </form>
 </div></section>
+<section data-page="signin" id="signin" hidden><div class="wrap">
+  <h2>Sign in to the Alignora portal</h2>
+  <p class="sub">Use the email address Alignora invited. We send it a sign-in code; there is no password.</p>
+  <div class="hero-cta"><button type="button" class="btn" id="sgnb">Sign in</button><a class="btn ghost" href="https://alignora-dds.online/#register">Request access</a></div>
+  <p class="hint"><a href="https://alignora-dds.online/">Back to the Alignora website</a></p>
+</div></section>
 </main>
 <div id="mcta"><a class="btn" href="#register">Request doctor access</a></div>
 
@@ -1324,9 +1343,22 @@ document.getElementById('reg').addEventListener('submit',async e=>{e.preventDefa
  c.onclick=()=>{const fb=()=>{x.focus();x.select()};try{navigator.clipboard.writeText(t).then(()=>{c.textContent='Copied'},fb)}catch(_){fb()}}});
 
 const PG={account:'account',app:'app',staff:'staff',home:'home',login:'home',how:'home',doctors:'home',results:'home',contact:'home',treat:'home',aim:'home',portal:'demo',demo:'demo',review:'demo',security:'demo',records:'records',packages:'packages',faq:'faq',case:'case',register:'register'};
-const PT={results:'Before and after',register:'Request access',records:'Records',packages:'Packages',faq:'FAQ',case:'New case',app:'My cases',staff:'Staff area',account:'Account',viewer:'3D viewer',demo:'Portal demo'},PT0=document.title;let CURP='home';function setTitle(){let ar=false;try{ar=I18N.get()==='ar'}catch(e){}const t=s=>{try{return ar&&AR[s]||s}catch(e){return s}},n=PT[CURP];document.title=(n?t(n)+' | ':'')+t(PT0)} // page names for the browser tab
-function route(){let gated=false;const k=(location.hash||'#home').slice(1);let p=PG[k]||(/^c-[\w.-]+$/.test(k)?'app':/^s-[\w.-]+$/.test(k)?'staff':/^view-[\w.-]+-(plan|scans|draft)$/.test(k)?'viewer':'home');
-if(document.body.dataset.role==='guest'&&!['home','register','results','demo'].includes(p)&&!(p==='viewer'&&/^view-demo-/.test(k))){gated=p==='case';p=gated?'register':'home'} // signed-out visitors: home page, Request access and the portal demo (with its 3D viewer) only; asking for the case form leads to Request access
+const PT={results:'Before and after',register:'Request access',records:'Records',packages:'Packages',faq:'FAQ',case:'New case',app:'My cases',staff:'Staff area',account:'Account',viewer:'3D viewer',demo:'Portal demo',signin:'Sign in'},PT0=document.title;let CURP='home';function setTitle(){let ar=false;try{ar=I18N.get()==='ar'}catch(e){}const t=s=>{try{return ar&&AR[s]||s}catch(e){return s}},n=PT[CURP];document.title=(n?t(n)+' | ':'')+t(PT0)} // page names for the browser tab
+// Two addresses, one page. alignora-dds.online is the public site: nobody is signed in there, and anything that needs an account
+// goes to app.alignora-dds.online. That address is the portal: a signed-out visitor sees only the sign-in page there, and the
+// public pages (Request access, the demo) go back to the site. On any other address (a local preview, the tests) the page
+// behaves as one site, as before. MAYBEIN: this browser has a saved session, so wait a moment for it before showing the sign-in page.
+const APPURL='https://app.alignora-dds.online/',SITEURL='https://alignora-dds.online/',HN=(()=>{try{return String(location.hostname||'').replace(/^www\./,'')}catch(e){return''}})(),ONAPP=HN==='app.alignora-dds.online',ONSITE=HN==='alignora-dds.online',T0=Date.now(),
+ MAYBEIN=(()=>{try{return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){return false}})();let RWAIT=0;
+try{if(ONAPP)document.body.classList.add('onapp')}catch(e){}
+{const sg=document.getElementById('sgnb');if(sg)sg.addEventListener('click',()=>{const b=document.getElementById('sbtn');if(b)b.click()})}
+function route(){let gated=false,pubapp=false;const k=(location.hash||'#home').slice(1);let p=PG[k]||(/^c-[\w.-]+$/.test(k)?'app':/^s-[\w.-]+$/.test(k)?'staff':/^view-[\w.-]+-(plan|scans|draft)$/.test(k)?'viewer':'home');
+{const pub=['home','register','results','demo'].includes(p)||(p==='viewer'&&/^view-demo-/.test(k)),guest=document.body.dataset.role==='guest';
+ if(ONSITE&&!pub){location.replace(APPURL+location.hash);return}
+ if(ONAPP&&guest){if(p==='register'||p==='demo'||p==='viewer'&&pub){location.replace(SITEURL+location.hash);return}
+  if(MAYBEIN&&Date.now()-T0<2500){document.querySelectorAll('[data-page]').forEach(e=>e.hidden=true);if(!RWAIT)RWAIT=setTimeout(()=>{RWAIT=0;route()},2600-(Date.now()-T0));return}
+  p='signin';pubapp=true}}
+if(!pubapp&&document.body.dataset.role==='guest'&&!['home','register','results','demo'].includes(p)&&!(p==='viewer'&&/^view-demo-/.test(k))){gated=p==='case';p=gated?'register':'home'} // signed-out visitors: home page, Request access and the portal demo (with its 3D viewer) only; asking for the case form leads to Request access
 document.querySelectorAll('[data-page]').forEach(e=>e.hidden=e.dataset.page!==p);CURP=p;setTitle();{const n=document.getElementById('regnote');if(n)n.hidden=!(gated&&p==='register')}
 navCur(p==='home'&&k!==p&&navHas(k)?k:p);
 window.onRoute&&window.onRoute(p);const el=document.getElementById(k);if(el&&!el.hidden&&k!==p&&k!=='home')secScroll(el);else scrollTo(0,0)}
@@ -3175,6 +3207,8 @@ const AR={"Skip to content":"انتقل إلى المحتوى",
  "Have a photo or PDF of your dental license ready: you send it with the request in the next step.":"جهّز صورة أو ملف PDF من ترخيص مزاولة المهنة: سترسله مع الطلب في الخطوة التالية.",
  "I confirm I am a licensed dentist or orthodontist and the details above are correct.":"أقرّ بأنني طبيب أسنان أو أخصائي تقويم مرخَّص، وبأن البيانات أعلاه صحيحة.",
  "Send access request":"إرسال طلب الحساب",
+ "Sign in to the Alignora portal":"تسجيل الدخول إلى بوابة Alignora",
+ "Back to the Alignora website":"العودة إلى موقع Alignora",
  "Switch between light and dark":"التبديل بين الوضع الفاتح والداكن",
  "Step 1 of 2":"الخطوة 1 من 2",
  "Step 2 of 2":"الخطوة 2 من 2",
