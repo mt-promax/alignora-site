@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-rF4P4aYH3I48IH5cbZerJuN1JsSk3kSCb5Q/8tvqMV0=' 'sha256-X38OAM6ZRjvjYNDLQxL0k36kPBGZ6tbsI+FvZRLVJlc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-rF4P4aYH3I48IH5cbZerJuN1JsSk3kSCb5Q/8tvqMV0=' 'sha256-V7UpVIbfjefBKZQ+HJEMHkgilMBQdjRA5HudBRAoOnk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -1002,6 +1002,11 @@ main .hero{padding-top:72px;padding-bottom:64px}}
 #signin .hero-cta{justify-content:center;margin-top:28px}
 #signin .hint{margin-top:28px}
 body.onapp[data-role="guest"] header nav,body.onapp[data-role="guest"] footer nav{display:none}
+/* "Needs you": the counter, the mark on a row and the number beside My cases in the menu */
+.ct.me:not([data-n="0"]){border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--surface))}
+.ct.me:not([data-n="0"])[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--amber)}
+.pill.me{background:var(--amber);color:#2A1B00}
+.nb{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:var(--amber);color:#2A1B00;font-size:12px;font-weight:700;line-height:1;vertical-align:middle}
 </style>
 </head>
 <body data-role="guest">
@@ -2395,13 +2400,18 @@ function history(c){const lg=(c.log||[]).slice().sort((a,b)=>a.at-b.at),ms=(c.ms
 const drows=a=>{const r=a.filter(x=>x[1]!==''&&x[1]!=null&&x[1]!==false);return r.length?`<dl>${r.map(x=>`<dt>${E(x[0])}</dt><dd>${x[2]==='ltr'?`<bdi dir="ltr">${E(x[1])}</bdi>`:x[2]?x[2]:E(x[1])}</dd>`).join('')}</dl>`:''};
 // Case list: status counters (click to filter), a search box and a table. LF/LQ keep the filter across redraws.
 let LF='all',LQ='';
-const GROUPS=[['all','All cases',()=>1],['new','Submitted',c=>['Submitted','Records checking'].includes(c.status)],['plan','In planning',c=>c.status==='Treatment planning'],['rev','Ready for review',c=>['3D setup ready','Doctor review'].includes(c.status)],['chg','Revision requested',c=>c.status==='Revision requested'],['mfg','Approved / in production',c=>['Approved','Manufacturing','Quality control','Dispatched'].includes(c.status)],['done','Delivered',c=>c.status==='Delivered']];
+// "Needs you": worked out from the case itself, never from what somebody has or has not opened. For a doctor it is a released setup
+// with no decision yet; for Alignora staff it is a case where the lab has to make the next move. It ends when the step is done.
+const needsMe=c=>!!c&&!c.hold&&(ROLE==='staff'?['Submitted','Revision requested','Approved'].includes(c.status):!!c.plan&&['3D setup ready','Doctor review'].includes(c.status));
+const meLabel=()=>ROLE==='staff'?'Waiting for Alignora':'Needs your decision';
+function navN(ks){try{const n=ROLE==='guest'?0:ks.filter(k=>needsMe(CASES[k])).length;document.querySelectorAll('a[href="#app"][data-auth]').forEach(a=>{let s=a.querySelector('.nb');if(!n){if(s)s.remove();return}if(!s){s=document.createElement('span');s.className='nb';a.appendChild(s)}s.textContent=String(n)})}catch(e){}}
+const GROUPS=[['all','All cases',()=>1],['me','Needs your decision',c=>needsMe(c)],['new','Submitted',c=>['Submitted','Records checking'].includes(c.status)],['plan','In planning',c=>c.status==='Treatment planning'],['rev','Ready for review',c=>['3D setup ready','Doctor review'].includes(c.status)],['chg','Revision requested',c=>c.status==='Revision requested'],['mfg','Approved / in production',c=>['Approved','Manufacturing','Quality control','Dispatched'].includes(c.status)],['done','Delivered',c=>c.status==='Delivered']];
 const lastAt=c=>Math.max(c.created||0,...(c.log||[]).map(l=>l.at||0),...(c.msgs||[]).map(m=>m.at||0));
 function caseRows(ks){const S=ROLE==='staff',g=GROUPS.find(x=>x[0]===LF)||GROUPS[0],q=LQ.trim().toLowerCase();
- const rows=ks.map(k=>CASES[k]).filter(c=>g[2](c)).filter(c=>{if(!q)return true;const f=c.form||{};return[c.code,f.pn,(c.doctor||{}).name,f.br].some(v=>String(v||'').toLowerCase().includes(q))});
- return rows.length?rows.map(x=>{const f=x.form||{},d=x.doctor||{},as=S?asg(x):null;return`<tr><td data-label="Case ID" class="cid"><a href="#c-${E(x._id)}"><b>${E(x.code)}</b></a></td>${S?`<td data-label="Doctor">${E(d.name||'Doctor')}</td><td data-label="Patient">${E(f.pn||'')}</td><td data-label="Assignee">${as?E(as.name):'<span class="hint">Unassigned</span>'}</td>`:`<td data-label="Patient">${E(f.pn||'')}</td><td data-label="Clinic / branch">${E(f.br||d.addr||'')}</td>`}<td data-label="Type">${E(typeLabel(x))}</td><td data-label="Status" class="cst"><span class="pill">${E(x.status)}</span>${x.hold?' '+HOLDP:''}${S&&caseMiss(x).length?' <small class="hint">records incomplete</small>':''}</td><td data-label="Submitted" class="cdt"><span class="ml">Submitted</span> ${when(x.created)}</td><td data-label="Last update" class="cdt"><span class="ml">Last update</span> ${when(lastAt(x))}</td></tr>`}).join(''):`<tr class="cemp"><td colspan="${S?8:7}"><p>No cases match your search.</p><button type="button" class="lnk" data-clr="1">Clear search</button></td></tr>`}
+ const rows=ks.map(k=>CASES[k]).sort((a,b)=>needsMe(b)-needsMe(a)).filter(c=>g[2](c)).filter(c=>{if(!q)return true;const f=c.form||{};return[c.code,f.pn,(c.doctor||{}).name,f.br].some(v=>String(v||'').toLowerCase().includes(q))});
+ return rows.length?rows.map(x=>{const f=x.form||{},d=x.doctor||{},as=S?asg(x):null;return`<tr><td data-label="Case ID" class="cid"><a href="#c-${E(x._id)}"><b>${E(x.code)}</b></a></td>${S?`<td data-label="Doctor">${E(d.name||'Doctor')}</td><td data-label="Patient">${E(f.pn||'')}</td><td data-label="Assignee">${as?E(as.name):'<span class="hint">Unassigned</span>'}</td>`:`<td data-label="Patient">${E(f.pn||'')}</td><td data-label="Clinic / branch">${E(f.br||d.addr||'')}</td>`}<td data-label="Type">${E(typeLabel(x))}</td><td data-label="Status" class="cst"><span class="pill">${E(x.status)}</span>${x.hold?' '+HOLDP:''}${needsMe(x)?` <span class="pill me">${meLabel()}</span>`:''}${S&&caseMiss(x).length?' <small class="hint">records incomplete</small>':''}</td><td data-label="Submitted" class="cdt"><span class="ml">Submitted</span> ${when(x.created)}</td><td data-label="Last update" class="cdt"><span class="ml">Last update</span> ${when(lastAt(x))}</td></tr>`}).join(''):`<tr class="cemp"><td colspan="${S?8:7}"><p>No cases match your search.</p><button type="button" class="lnk" data-clr="1">Clear search</button></td></tr>`}
 function caseList(ks){const S=ROLE==='staff';
- return`<div class="cnt">${GROUPS.map(g=>`<button type="button" class="ct" data-lf="${g[0]}" aria-pressed="${g[0]===LF}"><b>${ks.filter(k=>g[2](CASES[k])).length}</b><span>${g[1]}</span></button>`).join('')}</div>
+ return`<div class="cnt">${GROUPS.map(g=>`<button type="button" class="ct${g[0]==='me'?' me':''}" data-lf="${g[0]}" data-n="${ks.filter(k=>g[2](CASES[k])).length}" aria-pressed="${g[0]===LF}"><b>${ks.filter(k=>g[2](CASES[k])).length}</b><span>${g[0]==='me'?meLabel():g[1]}</span></button>`).join('')}</div>
  <div class="lqw"><svg class="lqi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search by case ID${S?', doctor or patient':', patient or branch'}" aria-label="Search cases" value="${E(LQ)}"><button type="button" class="lqx" id="lqx" data-lqx="1" aria-label="Clear search"${LQ?'':' hidden'}>×</button></div>
  <div class="tbw"><table class="ctab"><thead><tr><th>Case ID</th>${S?'<th>Doctor</th><th>Patient</th><th>Assignee</th>':'<th>Patient</th><th>Clinic / branch</th>'}<th>Type</th><th>Status</th><th>Submitted</th><th>Last update</th></tr></thead><tbody id="lrows">${caseRows(ks)}</tbody></table></div>`}
 // The doctor decides only on a released plan that is waiting for a decision; staff never decide for the doctor. The page draws the
@@ -2447,6 +2457,7 @@ function draw(){const b=document.getElementById('appbody');if(!b)return;const pi
  const ks=Object.keys(CASES).sort((a,b)=>CASES[b].created-CASES[a].created),c=SEL&&CASES[SEL];
  const sig=JSON.stringify([ks.map(k=>CASES[k]),SEL,VT,location.hash,CLD]);if(sig===LAST&&b.innerHTML)return;LAST=sig;
  if(V){V.stop();V=null}
+ navN(ks);
  if(SEL===null){b.innerHTML=ks.length?caseList(ks):(ROLE==='doctor'&&!CLD&&!(c&&c._demo)?'<div class="skl" role="status" aria-label="Loading cases…"><i></i><i></i><i></i></div>':`<div class="cempty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><p>No cases yet.</p>${ROLE==='staff'?'':'<a class="btn" href="#case">Submit a case</a>'}</div>`);return}
  if(!c){b.innerHTML='<div class="card"><h3>This case isn’t available</h3><p>It may still be loading, or it isn’t linked to your account. <a class="back" href="#app">All cases</a></p></div>';return}
  b.innerHTML=casePage(c);msgFx(b);
@@ -3375,6 +3386,8 @@ const AR={"Skip to content":"انتقل إلى المحتوى",
  "This case isn’t available":"هذه الحالة غير متاحة",
  "It may still be loading, or it isn’t linked to your account.":"ربما ما زالت تُحمَّل، أو أنها غير مرتبطة بحسابك.",
  "All cases":"كل الحالات",
+ "Needs your decision":"بانتظار قرارك",
+ "Waiting for Alignora":"بانتظار Alignora",
  "Submitted":"أُرسلت",
  "In planning":"قيد التخطيط",
  "Ready for review":"جاهزة للمراجعة",
