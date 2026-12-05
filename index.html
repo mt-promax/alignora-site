@@ -41,6 +41,7 @@
   // where(path) says which table and which row a document path means; null for a path this layer does not know
   function where(path) { const p = String(path).split('/');
     if (p[0] === 'doctors' && p.length === 2) return { t: 'doctors', key: { uid: p[1] }, json: 1, merge: ['merge_doctor', { p_uid: p[1] }] };
+    if (p[0] === 'feedback' && p.length === 2) return { t: 'feedback', key: { uid: p[1] }, json: 1 };
     if (p[0] === 'inbox' && p.length === 2) return { t: 'inbox', key: { uid: p[1] }, json: 1, merge: ['merge_inbox', { p_uid: p[1] }] };
     if (p[0] === 'staff' && p[1] === '_req' && p.length === 4) return { t: 'staff_requests', key: { uid: p[3] }, req: 1 };
     if (p[0] === 'staff' && p.length === 2) return { t: 'staff', key: { uid: p[1] }, staff: 1 };
@@ -51,6 +52,7 @@
   function whereAll(path) { const p = String(path).split('/');
     if (path === 'doctors') return { t: 'doctors', json: 1, idc: 'uid' };
     if (path === 'inbox') return { t: 'inbox', json: 1, idc: 'uid' };
+    if (path === 'feedback') return { t: 'feedback', json: 1, idc: 'uid' };
     if (path === 'staff') return { t: 'staff', staff: 1, idc: 'uid' };
     if (path === 'staff/_req/r') return { t: 'staff_requests', req: 1, idc: 'uid' };
     if (p[0] === 'cases' && p[2] === 'c' && p.length === 3) return { t: 'cases', json: 1, idc: 'id', f: { uid: p[1] } };
@@ -65,7 +67,10 @@
       return {
         async get() { if (!w || w.log || !okKey(w.key)) return { exists: false, data: () => undefined }; let q = sb.from(w.t).select('*'); for (const c in w.key) q = q.eq(c, w.key[c]); const { data, error } = await q.maybeSingle(); fail(error, 'Could not read ' + path); return { exists: !!data, data: () => (data ? toDoc(w, data) : undefined) }; },
         async set(o) { if (!w) throw new Error('Unknown record ' + path); if (w.log) { const { error } = await sb.from('upload_log').insert({ data: o }); fail(error, 'Could not write the upload log'); return; } const { error } = await sb.from(w.t).upsert(toRow(w, o)); fail(error, 'Could not save ' + path); },
-        async update(o) { if (!w) throw new Error('Unknown record ' + path); if (w.merge) { const { error } = await sb.rpc(w.merge[0], Object.assign({ p_patch: o }, w.merge[1])); fail(error, 'Could not save ' + path); return; } const cur = await this.get(); await this.set(Object.assign({}, cur.data() || {}, o)); },
+        async update(o) { if (!w) throw new Error('Unknown record ' + path);
+          // a staff member's own photo: the staff list is the admins' to change, so this one field goes through its own database function
+          if (w.staff && w.key.uid === uid() && Object.keys(o).length === 1 && 'photo' in o) { const { error } = await sb.rpc('set_my_staff_photo', { p: o.photo || null }); fail(error, 'Could not save the photo'); STAFFFOR = null; return; }
+          if (w.merge) { const { error } = await sb.rpc(w.merge[0], Object.assign({ p_patch: o }, w.merge[1])); fail(error, 'Could not save ' + path); return; } const cur = await this.get(); await this.set(Object.assign({}, cur.data() || {}, o)); },
         async delete() { if (!w || w.log) return; let q = sb.from(w.t).delete(); for (const c in w.key) q = q.eq(c, w.key[c]); const { error } = await q; fail(error, 'Could not delete ' + path); }
       }; },
     // collection(path).onSnapshot(cb, err): cb gets every document of the collection now, and again whenever one changes
@@ -105,11 +110,16 @@
     async can() { await ready; return !!uid(); },
     async me() { await ready; if (!uid()) return null; const s = await staffRow(), em = SES.user.email || ''; return { id: uid(), name: (s && s.name) || em, email: em, avatarUrl: '', isMe: true }; },
     async search(q) { q = String(q || '').trim(); if (q.indexOf('@') < 1) return []; const { data, error } = await sb.rpc('find_user', { q }); if (error) return []; return (data || []).map(r => ({ id: r.id, name: r.email, email: r.email })); },
+    // Requests from the Request access form, for admins: the ones still waiting, and marking one as answered.
+    async requests() { const { data, error } = await sb.from('access_requests').select('id,at,data').eq('status', 'new').order('at', { ascending: true }).limit(100); if (error) return []; return (data || []).map(r => Object.assign({}, r.data || {}, { id: r.id, at: Date.parse(r.at) || 0 })); },
+    async requestDone(id, status) { const { error } = await sb.from('access_requests').update({ status, by_uid: uid(), done_at: new Date().toISOString() }).eq('id', id); fail(error, 'Could not save the answer'); },
     // An admin invites a person: the server function "invite" (supabase/functions/invite) makes the account and sends the email.
     async invite(email) { const { data, error } = await sb.functions.invoke('invite', { body: { email } }); if (error) { let m = ''; try { m = (await error.context.json()).error; } catch (e) { m = ''; } throw new Error(m || 'The invitation could not be sent.'); } return data; },
     async profiles(ids) { ids = (ids || []).filter(x => UUID.test(x)); if (!ids.length) return {}; const { data, error } = await sb.rpc('user_emails', { ids }); const o = {}; if (!error) (data || []).forEach(r => { o[r.id] = { id: r.id, name: r.email, email: r.email }; }); return o; }
   };
   window.claude = { use: async k => ({ user, db, assets, downloads })[k] };
+  // The Request access form of a visitor who is not signed in: saved for the admins. The only thing a visitor can write.
+  window.sendAccess = async o => { const d = {}; for (const k of ['n', 's', 'l', 'c', 'e', 'p', 'co', 'ci', 'a']) if (o && o[k]) d[k] = String(o[k]).slice(0, 200); const { error } = await sb.from('access_requests').insert({ data: d }); return !error; };
   window.ALIGNORA_SB = sb;
 
   // ---------- signing in and out
@@ -706,9 +716,12 @@ const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 document.getElementById('con').addEventListener('submit',async e=>{e.preventDefault();const form=e.target,ok=document.getElementById('conok');if(!form.checkValidity()){form.reportValidity();return}
  const v=[...form.querySelectorAll('input,textarea')].map(x=>x.value.trim());let sent=false;try{sent=!!(window.sendContact&&await window.sendContact(v[0],v[1],v[2]))}catch(x){}
  ok.textContent=sent?'Message sent. Alignora staff will reply by email.':'Your message could not be saved here because you are not signed in to the portal. Please send it by WhatsApp or email, using the links on this page.';ok.style.display='block';if(sent)form.reset()});
-// Request access: the page cannot send anything for a visitor who is not signed in, so it prepares the request as text to send by WhatsApp or email.
-document.getElementById('reg').addEventListener('submit',e=>{e.preventDefault();const f=e.target,o=document.getElementById('regok');if(!f.checkValidity()){f.reportValidity();return}
+// Request access: on the real website the request is saved for Alignora's admins (window.sendAccess, set by the connection layer). Where that is
+// not possible (the pilot page, or the save fails), the page prepares the request as text to send by WhatsApp or email.
+document.getElementById('reg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,o=document.getElementById('regok');if(!f.checkValidity()){f.reportValidity();return}
  const v=n=>f.elements[n].value.trim(),t=['Alignora: request for doctor access','Name: '+v('n'),'Specialty: '+v('s'),'License / registration number: '+v('l'),'Clinic: '+v('c'),'Email: '+v('e'),'Phone: '+v('p'),'City: '+v('ci')+', '+v('co'),v('a')?'Address: '+v('a'):''].filter(Boolean).join('\n');
+ if(window.sendAccess){const b=f.querySelector('button[type=submit]');let sent=false;b.disabled=true;try{sent=!!(await window.sendAccess({n:v('n'),s:v('s'),l:v('l'),c:v('c'),e:v('e'),p:v('p'),co:v('co'),ci:v('ci'),a:v('a')}))}catch(x){}b.disabled=false;
+  if(sent){o.innerHTML='<b>Request sent.</b><br>One more step: send a photo or PDF of your dental license by WhatsApp or email. Alignora checks your details, then invites your email to the portal.<br><a class="btn ghost sm" style="margin-top:10px" href="https://wa.me/message/FXPFD3DDAZY3F1" target="_blank" rel="noopener noreferrer">Open WhatsApp</a> <a class="btn ghost sm" style="margin-top:10px" href="mailto:alignora.dds@gmail.com?subject='+encodeURIComponent('Alignora: dental license for my access request')+'" target="_blank" rel="noopener noreferrer">Send by email</a>';o.style.display='block';f.reset();return}}
  o.innerHTML='<b>One more step: send this request to Alignora.</b><br>Copy it and send it by WhatsApp, or by email to alignora.dds@gmail.com, with a photo of your license. Alignora then invites your email to the portal.<textarea id="regtxt" rows="9" readonly style="margin:10px 0"></textarea><button type="button" class="btn sm" id="regcp">Copy the request</button> <a class="btn ghost sm" href="https://wa.me/message/FXPFD3DDAZY3F1" target="_blank" rel="noopener noreferrer">Open WhatsApp</a> <a class="btn ghost sm" id="regml" target="_blank" rel="noopener noreferrer">Send by email</a>';
  const x=document.getElementById('regtxt'),c=document.getElementById('regcp');x.value=t;o.style.display='block';
  // Send by email opens the visitor's own mail program with the address, the subject and the request already written (nothing is sent by the page).
@@ -718,7 +731,7 @@ document.getElementById('reg').addEventListener('submit',e=>{e.preventDefault();
 const PG={account:'account',app:'app',staff:'staff',home:'home',login:'home',how:'home',doctors:'home',results:'results',contact:'home',aim:'home',portal:'demo',demo:'demo',review:'demo',security:'demo',records:'records',packages:'packages',faq:'faq',case:'case',register:'register'};
 const PT={results:'Before and after',register:'Request access',records:'Records guide',packages:'Packages',faq:'FAQ',case:'Submit a case',app:'My cases',staff:'Staff area',account:'Account',viewer:'3D viewer',demo:'Portal demo'},PT0=document.title; // page names for the browser tab
 function route(){const k=(location.hash||'#home').slice(1);let p=PG[k]||(/^c-[\w.-]+$/.test(k)?'app':/^s-[\w.-]+$/.test(k)?'staff':/^view-[\w.-]+-(plan|scans|draft)$/.test(k)?'viewer':'home');
-if(document.body.dataset.role==='guest'&&!['home','register','results'].includes(p))p=p==='case'?'register':'home'; // signed-out visitors: home page, Before & after and Request access only; asking for the case form leads to Request access
+if(document.body.dataset.role==='guest'&&!['home','register','results','demo'].includes(p)&&!(p==='viewer'&&/^view-demo-/.test(k)))p=p==='case'?'register':'home'; // signed-out visitors: home page, Before & after, Request access and the portal demo (with its 3D viewer) only; asking for the case form leads to Request access
 document.querySelectorAll('[data-page]').forEach(e=>e.hidden=e.dataset.page!==p);document.title=(PT[p]?PT[p]+' | ':'')+PT0;
 document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+p));
 window.onRoute&&window.onRoute(p);const el=document.getElementById(k);if(el&&!el.hidden&&k!==p&&k!=='home')el.scrollIntoView();else scrollTo(0,0)}
@@ -1731,7 +1744,7 @@ function casePage(c){const S=ROLE==='staff'&&!c._demo,pl=c.plan,f=c.form||{},d=c
  const hasP=pl&&((pl.up||[]).length||(pl.lo||[]).length),hasS=(fi.up||[]).some(o=>o.id)||(fi.lo||[]).some(o=>o.id),
   vbtn=(hasP?`<a class="btn sm" href="#view-${E(c._id)}-plan">Open the 3D viewer (setup v${E(pl.v)})</a>`:'')+(hasS?`<a class="btn ghost sm" href="#view-${E(c._id)}-scans">View the patient scans in 3D</a>`:''),
   dn=c.decision,RR=['Tooth movement','Attachment','IPR','Occlusion','Midline','Overjet','Overbite','Other'];
- const dec=c.hold?`<section class="dec"><h4>This case is on hold</h4><p style="margin:0">Alignora is checking this case${S&&c.hold.why?': '+E(c.hold.why):''}. Nothing is manufactured until the hold is lifted, and a message appears here when it is.</p></section>`
+ const dec=c.hold?`<section class="dec"><h4>This case is on hold</h4><p style="margin:0">Alignora is checking this case${S&&(gi(c).hold||c.hold).why?': '+E((gi(c).hold||c.hold).why):''}. Nothing is manufactured until the hold is lifted, and a message appears here when it is.</p></section>`
   :canDecide?`<section class="dec"><h4>Your decision on setup version ${E(pl.v)}</h4>${c.status==='Revision requested'?'<p style="margin:0 0 10px">You asked for changes to this version and Alignora is updating it. You can still approve it as it is.</p>':'<p style="margin:0 0 10px">Review the 3D setup and the treatment report below. Then approve the setup for manufacturing, or ask for changes.</p>'}
   ${hasP?`<div class="chks" style="margin-bottom:12px">${vbtn}</div>`:''}${pkgOf(pl)?`<p style="margin:0 0 10px"><b>Package:</b> ${E(pkgText(pkgOf(pl)))}. Your EGP 500 down payment is deducted; the rest is paid at delivery.</p>`:''}<label class="chk"><input type="checkbox" id="rv">I reviewed the 3D setup (version ${E(pl.v)})</label>
   <div style="margin:12px 0 4px"><button class="btn" data-a="approve">Approve for manufacturing</button></div>
@@ -1787,6 +1800,7 @@ function start(){if(ROLE==='doctor'){const u=DU();SUBS.push(DB.collection(`cases
  if(ROLE==='staff')SUBS.push(DB.collection('staff').onSnapshot(s=>{STAFF={};STAFFOK=1;s.docs.forEach(x=>{const o=x.data()||{};STAFF[x.id]=Object.assign({},o,{role:canon(o.role)})});badge();sdraw();accDraw()},()=>{}));
  if(ROLE==='staff')SUBS.push(DB.collection('staff/_req/r').onSnapshot(async s=>{REQ={};s.docs.forEach(x=>{REQ[x.id]=x.data()});const ids=Object.keys(REQ).filter(k=>!PROF[k]);if(ids.length&&USR&&USR.profiles)try{Object.assign(PROF,await USR.profiles(ids))}catch(e){}SLAST='';sdraw()},()=>{}));
  if(ROLE==='staff')SUBS.push(DB.collection('inbox').onSnapshot(s=>{INBOX={};s.docs.forEach(x=>{INBOX[x.id]=x.data()});SLAST='';sdraw()},()=>{}));
+ if(ROLE==='staff'&&FBT!=='inbox')SUBS.push(DB.collection(FBT).onSnapshot(s=>{FBOX={};s.docs.forEach(x=>{FBOX[x.id]=x.data()});SLAST='';sdraw()},()=>{}));
  draw();sdraw();accDraw();const ns=document.getElementById('navstaff');if(ns)ns.hidden=ROLE!=='staff'}
 async function boot(){try{if(window.claude&&claude.use){USR=await claude.use('user');DB=await claude.use('db');AS=await claude.use('assets');DL=await claude.use('downloads');
  if(USR&&DB){UID=await USR.id();OWN=!!(await USR.isOwner());try{ME=USR.me?await USR.me():null}catch(e){ME=null}const ed=OWN||(await USR.canEdit()),w=await USR.can('data.write');ROLE=ed?'staff':(w!==false&&UID?'doctor':'guest')}}}catch(e){}
@@ -1832,7 +1846,7 @@ const myPhoto=()=>{const ph=ROLE==='staff'?(me()||{}).photo:(DOC||{}).photo;retu
 // badge: the runtime grants only the profile scope here, so a doctor's email comes from their saved contact details.
 function badge(){const a=document.getElementById('acct');if(!a)return;const i=document.getElementById('acimg'),n=document.getElementById('acnm'),r=document.getElementById('acrl');
  if(ROLE==='guest'){n.textContent='Guest';r.textContent='Not signed in';i.removeAttribute('src');a.href='#register';a.title='Request doctor access';return}
- a.href='#account';a.title='Account settings';n.textContent=(ME&&ME.email)||(DOC&&DOC.email)||(ME&&ME.name)||'Signed in';r.textContent=roleName();const p=myPhoto();if(p)i.src=p;else i.removeAttribute('src')}
+ a.href='#account';a.title='Account settings';n.textContent=(ROLE==='staff'?(me()||{}).name:(DOC||{}).name)||(ME&&ME.email)||(DOC&&DOC.email)||(ME&&ME.name)||'Signed in';r.textContent=roleName();const p=myPhoto();if(p)i.src=p;else i.removeAttribute('src')}
 const themeGet=()=>{try{return localStorage.getItem('al-theme')||'system'}catch(e){return'system'}};
 function themeSet(t){try{localStorage.setItem('al-theme',t)}catch(e){}if(t==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t}
 themeSet(themeGet());
@@ -1874,19 +1888,22 @@ const brRead=()=>[...document.querySelectorAll('[id^=brn]')].map(x=>{const i=x.i
   catch(err){BUSY=0;toast('Could not save: '+(err.message||err.code||'error'))}t.disabled=false})}
 /* ---- staff: contact changes to confirm, and the team (admin only) ---- */
 /* ---- contact form: a signed-in visitor's messages are kept in inbox/{their id} (one document per sender); staff read them under "Website messages" ---- */
-let INBOX={};
+let INBOX={},FBOX={},ARQ=[],ARQT=0;const FBT=window.ALIGNORA_BACKEND?'feedback':'inbox'; // on the real website feedback reports have their own place, read by admins only
+// Requests from the Request access form (real website, admins only): loaded when the Staff area is drawn, at most once a minute.
+async function arqLoad(force){if(!USR||!USR.requests||!isAdm()||(!force&&Date.now()-ARQT<6e4))return;ARQT=Date.now();let L=[];try{L=await USR.requests()}catch(e){return}if(JSON.stringify(L)!==JSON.stringify(ARQ)){ARQ=L;SLAST='';sdraw()}}
 window.sendContact=async(n,e,t)=>{if(!DB||!UID||REAL==='guest')return false;
  try{const r=DB.doc('inbox/'+UID),o=(await r.get()).data()||{};await r.set({msgs:(o.msgs||[]).concat({n:String(n).slice(0,120),e:String(e).slice(0,200),t:String(t).slice(0,4000),at:Date.now()}).slice(-40)});return true}catch(x){return false}};
-function inboxHTML(){const L=[];Object.keys(INBOX).forEach(u=>((INBOX[u]||{}).msgs||[]).forEach(m=>{if(m.k!=='fb'||isAdm())L.push({u,m})}));if(!L.length)return''; // feedback reports are for admins only
+function inboxHTML(){const L=[];Object.keys(INBOX).forEach(u=>((INBOX[u]||{}).msgs||[]).forEach(m=>{if(m.k!=='fb'||isAdm())L.push({u,m,b:'inbox'})}));if(isAdm())Object.keys(FBOX).forEach(u=>((FBOX[u]||{}).msgs||[]).forEach(m=>L.push({u,m,b:FBT})));if(!L.length)return''; // feedback reports are for admins only
  L.sort((a,b)=>b.m.at-a.m.at);const nw=L.filter(x=>!x.m.done).length;
- return`<details style="margin-bottom:18px"${nw?' open':''}><summary>Website messages and feedback (${nw} new)</summary><ul>${L.slice(0,60).map(x=>`<li style="margin-bottom:10px">${x.m.k==='fb'?`<span class="fbtag">${E(x.m.cat||'Feedback')}</span> `:''}<b>${E(x.m.n||'Someone')}</b> <span class="hint">${E(x.m.e||'')} · ${when(x.m.at)}</span><div style="white-space:pre-wrap">${E(x.m.t||'')}</div>${x.m.k==='fb'?(x.m.ctx?`<details class="fbctx"><summary>Technical details</summary><ul>${fbRows(x.m.ctx)}</ul></details>`:'<small class="hint">No technical details shared. </small>'):''}${x.m.done?`<small class="hint">Handled by ${E(x.m.by||'staff')}</small>`:`<button class="btn ghost sm" data-s="inbdone" data-u="${E(x.u)}" data-i="${+x.m.at||0}">Mark as handled</button>`}</li>`).join('')}</ul></details>`}
+ return`<details style="margin-bottom:18px"${nw?' open':''}><summary>Website messages and feedback (${nw} new)</summary><ul>${L.slice(0,60).map(x=>`<li style="margin-bottom:10px">${x.m.k==='fb'?`<span class="fbtag">${E(x.m.cat||'Feedback')}</span> `:''}<b>${E(x.m.n||'Someone')}</b> <span class="hint">${E(x.m.e||'')} · ${when(x.m.at)}</span><div style="white-space:pre-wrap">${E(x.m.t||'')}</div>${x.m.k==='fb'?(x.m.ctx?`<details class="fbctx"><summary>Technical details</summary><ul>${fbRows(x.m.ctx)}</ul></details>`:'<small class="hint">No technical details shared. </small>'):''}${x.m.done?`<small class="hint">Handled by ${E(x.m.by||'staff')}</small>`:`<button class="btn ghost sm" data-s="inbdone" data-u="${E(x.u)}" data-b="${E(x.b)}" data-i="${+x.m.at||0}">Mark as handled</button>`}</li>`).join('')}</ul></details>`}
 function pendHTML(){const P=Object.keys(DOCS).filter(k=>DOCS[k]&&DOCS[k].pend);if(!P.length)return'';
  return`<fieldset class="fs" style="margin-bottom:18px"><legend>Contact changes to confirm (${P.length})</legend><p class="hint" style="margin:0">Call or email the doctor on the current details before confirming.</p><ul>${P.map(k=>{const d=DOCS[k],p=d.pend;return`<li><b>${E(d.name||'Doctor')}</b>: ${p.email!=null?`email ${E(d.email||'none')} → <b>${E(p.email)}</b> `:''}${p.phone!=null?`phone ${E(d.phone||'none')} → <b>${E(p.phone)}</b>`:''} <button class="btn sm" data-s="cconf" data-u="${E(k)}">Confirm</button> <button class="btn ghost sm" data-s="crej" data-u="${E(k)}">Reject</button></li>`}).join('')}</ul></fieldset>`}
 let TS=[],REQ={},PROF={},REQD=0; // TS: people found by the admin's search; REQ: people with edit access waiting for a staff profile (ids only), PROF: their names
 function teamHTML(){const ks=Object.keys(STAFF);
- return`<details class="fs" style="margin-bottom:18px"${SOPEN.team?' open':''}><summary><b>Team</b> <span class="hint">(admin only) · ${ks.length} staff</span></summary>
+ return`<details class="fs" style="margin-bottom:18px"${SOPEN.team?' open':''}><summary><b>Team</b> <span class="hint">(admin only) · ${ks.length} staff${ARQ.length?' · '+ARQ.length+' access request'+(ARQ.length>1?'s':'')+' waiting':''}</span></summary>
  <div class="tbw"><table class="ctab"><thead><tr><th>Name</th><th>Role</th><th></th></tr></thead><tbody>${ks.map(k=>`<tr><td><input id="tn_${E(k)}" value="${E(STAFF[k].name||'')}" aria-label="Name"></td><td><select id="tr_${E(k)}">${opt(ROLES,STAFF[k].role)}</select></td><td><button class="btn sm" data-s="tsave" data-u="${E(k)}">Save</button>${k===UID?'':` <button class="btn ghost sm" data-s="tdel" data-u="${E(k)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
  <details style="border:0;padding:0;margin-top:10px"><summary style="font:600 14px Figtree">What each role can do</summary><ul>${ROLEDO.map(r=>`<li><b>${E(r[0])}:</b> ${E(r[1])}</li>`).join('')}</ul></details>
+ ${ARQ.length?`<p style="margin:14px 0 6px"><b>Access requests</b> <span class="hint">(${ARQ.length} waiting)</span></p><p class="hint" style="margin:0 0 8px">Check the license, name, email and phone before inviting. Inviting sends the email and opens the portal to that address as a doctor.</p><ul>${ARQ.map(q=>`<li style="margin-bottom:10px"><b>${E(q.n||'Someone')}</b> <span class="hint">${E(q.s||'')} · asked ${when(q.at)}</span><div>License / registration number: <b>${E(q.l||'not given')}</b> · Clinic: ${E(q.c||'not given')}</div><div><span dir="ltr">${E(q.e||'')}</span> · <span dir="ltr">${E(q.p||'')}</span> · ${E([q.ci,q.co].filter(Boolean).join(', '))}${q.a?' · '+E(q.a):''}</div><button class="btn sm" data-s="arok" data-u="${E(q.id)}">Invite as a doctor</button> <button class="btn ghost sm" data-s="arno" data-u="${E(q.id)}">Dismiss</button></li>`).join('')}</ul>`:''}
  ${USR&&USR.invite?`<p style="margin:14px 0 6px"><b>Invite a person</b></p><p class="hint" style="margin:0 0 8px">They get an email asking them to open this site and sign in with that address. A doctor needs nothing more. For a staff member, choose the role.</p>
  <div class="g" style="grid-template-columns:1fr 1fr"><input id="ti_e" type="email" autocomplete="off" placeholder="Email address" aria-label="Email address of the person to invite"><select id="ti_r" aria-label="Invite as"><option value="">Doctor (no staff role)</option>${opt(ROLES,'')}</select><input id="ti_n" placeholder="Name (staff only)" aria-label="Name of the staff member"><button class="btn sm" data-s="tinv">Send invitation</button></div>
  <p style="margin:14px 0 6px"><b>Give a role to someone who already has an account</b></p>`:`<p style="margin:14px 0 6px"><b>Add a staff member</b></p><ol class="hint" style="margin:0 0 10px;padding-left:20px"><li>Share this page with them as an <b>Editor</b> (the page's Share menu; only the page owner can do this).</li><li>When they open the Staff area they appear under <b>Waiting for a role</b> below. Choose their role and press Add. You can also find them with the search.</li></ol>`}
@@ -1896,9 +1913,13 @@ function teamHTML(){const ks=Object.keys(STAFF);
 async function teamAct(a,t,$){const u=t.dataset.u;
  if(a==='cconf'||a==='crej'){const d=Object.assign({},DOCS[u]||{}),p=d.pend||{};if(a==='cconf'){if(p.email!=null)d.email=p.email;if(p.phone!=null)d.phone=p.phone}d.chg=(d.chg||[]).concat({at:Date.now(),email:p.email,phone:p.phone,s:a==='cconf'?'confirmed':'rejected',by:(me()||{}).name||'staff'});d.pend=null;
   await DB.doc('doctors/'+u).set(d);DOCS[u]=d;SLAST='';sdraw();toast(a==='cconf'?'Contact details confirmed.':'Change rejected.',1);return}
- if(a==='inbdone'){const at=+t.dataset.i,ms=((INBOX[u]||{}).msgs||[]).map(m=>m.at===at?Object.assign({},m,{done:1,by:(me()||{}).name||'staff'}):m);await DB.doc('inbox/'+u).set({msgs:ms});toast('Marked as handled.',1);return}
+ if(a==='inbdone'){const fb=t.dataset.b===FBT&&FBT!=='inbox',at=+t.dataset.i,ms=(((fb?FBOX:INBOX)[u]||{}).msgs||[]).map(m=>m.at===at?Object.assign({},m,{done:1,by:(me()||{}).name||'staff'}):m);await DB.doc((fb?FBT:'inbox')+'/'+u).set({msgs:ms});toast('Marked as handled.',1);return}
  if(!isAdm())return;SOPEN.team=1;
  if(a==='tsearch'){const q=$('tq').value.trim();TS=USR&&USR.search?await USR.search(q):[];if(!TS.length&&q)toast(USR&&USR.invite?'No account has that address. Invite them above.':'No one found. Share this page with them as an Editor first.')}
+ else if(a==='arok'||a==='arno'){const q=ARQ.find(x=>x.id===u);if(!q)return;t.disabled=true;
+  try{if(a==='arok'){const o=await USR.invite(q.e);if(!DOCS[o.id])await DB.doc('doctors/'+o.id).set({name:q.n||'',email:q.e||'',phone:q.p||''}).catch(()=>{});await USR.requestDone(u,'invited');toast(o.existed?q.e+' already had an account. No email was sent.':'Invitation sent to '+q.e+'.',1)}
+   else{await USR.requestDone(u,'dismissed');toast('Request dismissed.',1)}}catch(err){toast(err.message||'That could not be saved.');t.disabled=false;return}
+  await arqLoad(1)}
  else if(a==='tinv'){const em=$('ti_e').value.trim(),r=$('ti_r').value,nm=$('ti_n').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('Write the email address first.');$('ti_e').focus();return}
   if(r&&!nm){toast('Write the staff member’s name.');$('ti_n').focus();return}
   t.disabled=true;let o;try{o=await USR.invite(em)}catch(err){toast(err.message||'The invitation could not be sent.');t.disabled=false;return}
@@ -2094,7 +2115,7 @@ function doctorsHTML(all){const ks=Object.keys(DOCS).filter(k=>DOCS[k]);if(!ks.l
 function sdetail(c){const I=gi(c),d=I.draft,rv=I.review||{},ed=canEd(c),ck=chk(c),ok=ck.length&&ck.every(x=>x[1]),f=c.form||{},tm=sla(c),as=asg(c);
  const planners=Object.keys(STAFF).filter(k=>['Treatment planner','Team leader','Admin'].includes(STAFF[k].role));
  return `<div class="sd"><div class="sdm"><div><h3>${E(c.code)} <span class="pill">${E(c.status)}</span>${c.hold?' '+HOLDP:''} <span class="pill" style="${tm.o?'background:#E03131;color:#fff':''}">${tm.t}</span></h3><p class="hint">${E(c.doctor.name||'Doctor')} · patient ${E(f.pn||'')} ${yrs(f.pb)} · ${E(pkgText(pkgOf(d||c.plan))||'package follows the plan')} · submitted ${when(c.created)}</p></div>
- ${c.hold?`<div class="note" role="status"><b>On hold</b> since ${when(c.hold.at)}, by ${E(c.hold.by||'a supervisor')}${c.hold.why?': '+E(c.hold.why):''}. No step can be recorded until a supervisor lifts the hold.</div>`:''}
+ ${c.hold?`<div class="note" role="status"><b>On hold</b> since ${when(c.hold.at)}, by ${E((gi(c).hold||c.hold).by||'a supervisor')}${(gi(c).hold||c.hold).why?': '+E((gi(c).hold||c.hold).why):''}. No step can be recorded until a supervisor lifts the hold.</div>`:''}
  <fieldset class="fs"><legend>Assignment and status</legend><div class="g"><label>Assigned planner<select id="sas"><option value="">Unassigned</option>${planners.map(k=>`<option value="${k}"${as&&as.uid===k?' selected':''}>${E(STAFF[k].name)} (${E(STAFF[k].role)})</option>`).join('')}</select></label><div><small class="hint" style="display:block;margin-bottom:6px">Status (moves by itself as each step is done)</small><span class="pill">${E(c.status)}</span></div></div>
   <div class="chks">${isCoord()||isLead()?'<button class="btn sm" data-s="assign">Assign</button>':''}${isPlanner()?'<button class="btn ghost sm" data-s="claim">Assign to me</button>':''}${canNext(c)?`<button class="btn sm" data-s="next">${E(NEXT[c.status][1])}</button>`:''}</div>
   ${(isCoord()||isLead())&&!c.hold?`<details style="border:0;padding:0"><summary style="font:600 14px Figtree">Correct the status by hand</summary><div class="g" style="margin-top:10px"><label>Status<select id="sst">${opt(ST,c.status)}</select></label></div><div style="margin-top:8px"><button class="btn ghost sm" data-s="status">Save status</button></div></details>`:''}</fieldset>
@@ -2122,7 +2143,7 @@ function sdetail(c){const I=gi(c),d=I.draft,rv=I.review||{},ed=canEd(c),ck=chk(c
   ${(c.plans||[]).length?`<b>Versions released</b><ul>${c.plans.map(x=>`<li>Version ${E(x.v)} · ${when(x.at)} · released by ${E(x.by||'staff')} · ${(x.up||[]).length} upper and ${(x.lo||[]).length} lower files</li>`).join('')}</ul>`:''}
   ${(c.decisions||[]).length?`<b>Doctor’s decisions</b><ul>${c.decisions.map(x=>`<li>${when(x.at)} · ${x.type==='approved'?'Approved':'Revision requested on'} version ${E(x.v)} · ${E(x.name||'the doctor')}${x.reason?' · '+E(x.reason)+(x.note?': '+E(x.note):''):''}</li>`).join('')}</ul>`:''}</details></div>
  <aside class="conv" aria-label="Doctor conversation"><b>Doctor conversation</b><div class="msgs">${(c.msgs||[]).map(m=>`<div class="bub${m.w==='staff'?' me':''}"><small>${m.w==='staff'?'Alignora':'Doctor'} · ${when(m.at)}</small>${E(m.t)}</div>`).join('')||'<p class="hint">No messages</p>'}</div><textarea id="xms" rows="3" placeholder="Reply to the doctor" aria-label="Reply"></textarea><button class="btn sm" data-s="msg">Send</button></aside></div>`}
-function sdraw(){const b=document.getElementById('staffbody');if(!b)return;
+function sdraw(){arqLoad();const b=document.getElementById('staffbody');if(!b)return;
  if(ROLE!=='staff'){b.innerHTML='<div class="card"><h3>Staff only</h3><p>This area is for Alignora staff accounts. Open this page while signed in to your staff account.</p></div>';return}
  if(!me()){if(!STAFFOK){if(!b.innerHTML)b.innerHTML='<p class="hint">Loading the staff area…</p>';return}if(SLAST==='prof'||SLAST==='noprof')return;
   if(isAdm()){SLAST='prof';b.innerHTML=`<div class="card"><h3>Set up your admin profile</h3><p>One time only. As the admin you then add the other staff members and their roles under Team.</p><div class="g"><label>Name<input id="snm"></label><label>Role<select id="srl"><option>Admin</option></select></label></div><div style="margin-top:14px"><button class="btn" data-s="prof">Save profile</button></div></div>`}
@@ -2224,7 +2245,7 @@ document.getElementById('staffbody').addEventListener('click',async e=>{const t=
  if(t.dataset.k){location.hash='#s-'+t.dataset.k;return}
  const a=t.dataset.s,$=id=>document.getElementById(id);
  if(a==='prof'){if(!isAdm())return;const n=$('snm').value.trim();if(!n){$('snm').focus();return}await DB.doc(`staff/${UID}`).set({name:n,role:$('srl').value});SLAST='';return}
- if(['tsearch','tadd','tsave','tdel','tinv','cconf','crej','inbdone'].includes(a)){await teamAct(a,t,$);return}
+ if(['tsearch','tadd','tsave','tdel','tinv','arok','arno','cconf','crej','inbdone'].includes(a)){await teamAct(a,t,$);return}
  if(a==='perf'){SPERF=SPERF?0:1;SLAST='';sdraw();scrollTo(0,0);return}
  if(a==='qcrand'){if(!isLead())return;SOPEN.qc=1;const sup=$('qsu')?$('qsu').value:'',pool=Object.keys(CASES).map(k=>CASES[k]).filter(x=>x.status!=='Delivered'&&INTOK[x._u]&&!gi(x).qc);
   if(!sup||!STAFF[sup]){toast('Add a staff member with the role Supervisor first.');return}
@@ -2261,13 +2282,13 @@ document.getElementById('staffbody').addEventListener('click',async e=>{const t=
  else if(a==='docs'){const fs=[...$('xdoc').files],s=$('xds');if(fs.length){const out=[];let n=0;for(const f of fs){s.textContent=`Uploading ${++n} of ${fs.length}`;const o=await put(f);out.push({...o,by,at:Date.now()})}await ipatch(c,{docs:(I.docs||[]).concat(out)},'Uploaded '+out.length+' document(s)')}}
  else if(a==='qcpass'){if(isSup()&&I.qc)await ipatch(c,{qc:Object.assign({},I.qc,{res:'passed',rat:Date.now(),note:($('xqn')||{value:''}).value.trim()})},'Quality check passed')}
  else if(a==='hold'){const why=($('xqn')||{value:''}).value.trim();if(isSup()&&!why)toast('Write the reason for the hold first.');
-  else if(isSup()){await cref(c).update({hold:{by,at:Date.now(),why},log:log(c,'On hold'),msgs:(c.msgs||[]).concat({w:'staff',t:'Alignora has put this case on hold for a quality check. Nothing is manufactured until the hold is lifted. We will write to you here.',at:Date.now()})});
-   await ipatch(c,I.qc&&!I.qc.res?{qc:Object.assign({},I.qc,{res:'flagged',rat:Date.now(),note:why})}:{},'Put on hold: '+why)}}
- else if(a==='unhold'){if(isSup()){await cref(c).update({hold:null,log:log(c,'Hold lifted'),msgs:(c.msgs||[]).concat({w:'staff',t:'The hold on this case is lifted. Work continues from where it stopped.',at:Date.now()})});await ipatch(c,{},'Hold lifted')}}
+  else if(isSup()){await cref(c).update({hold:{at:Date.now()},log:log(c,'On hold'),msgs:(c.msgs||[]).concat({w:'staff',t:'Alignora has put this case on hold for a quality check. Nothing is manufactured until the hold is lifted. We will write to you here.',at:Date.now()})});
+   await ipatch(c,Object.assign({hold:{by,at:Date.now(),why}},I.qc&&!I.qc.res?{qc:Object.assign({},I.qc,{res:'flagged',rat:Date.now(),note:why})}:{}),'Put on hold: '+why)}}
+ else if(a==='unhold'){if(isSup()){await cref(c).update({hold:null,log:log(c,'Hold lifted'),msgs:(c.msgs||[]).concat({w:'staff',t:'The hold on this case is lifted. Work continues from where it stopped.',at:Date.now()})});await ipatch(c,{hold:null},'Hold lifted')}}
  else if(a==='msg'){const v=$('xms').value.trim();if(v)await cref(c).update({msgs:(c.msgs||[]).concat({w:'staff',t:v,at:Date.now()})});else toast('Write your message first.')}
  }catch(err){toast('Could not save: '+(err.message||err.code||'error'))}
  if(t.tagName==='BUTTON')t.disabled=false;SLAST='';sdraw()});
-window.onRoute=p=>{if(p!=='viewer'&&VP){VP.stop();VP=null;VPK=''}if(p==='app')draw();if(p==='staff')sdraw();if(p==='demo')ddraw();else{const x=document.getElementById('demobody');if(x&&x.innerHTML){x.innerHTML='';DLAST=''}}if(p==='viewer')vdraw()};
+window.onRoute=p=>{if(p!=='viewer'&&VP){VP.stop();VP=null;VPK=''}if(p==='app')draw();if(p==='staff'){ARQT=0;sdraw()}if(p==='demo')ddraw();else{const x=document.getElementById('demobody');if(x&&x.innerHTML){x.innerHTML='';DLAST=''}}if(p==='viewer')vdraw()};
 /* ---- language: English or Arabic. The Arabic text comes from source/ar.js and replaces the English in place, so the pages keep
    one markup; switching back restores the English. Parts marked data-noi18n (case pages, case form, staff area, viewer) are skipped. ---- */
 /* ---- Arabic, part 1: the public pages (home, before and after, records, packages, FAQ, request access, contact, header, footer).
@@ -2333,6 +2354,8 @@ const AR={
  "Planners ask for a new photo, you upload it and reply in the same thread.":"يطلب فريق التخطيط صورة جديدة، فترفعها وتردّ في المحادثة نفسها.",
  "Live status":"حالة محدَّثة",
  "Every change shows on the case page, from setup ready to delivered. Email alerts are planned.":"كل تغيير يظهر في صفحة الحالة، من جاهزية التصميم حتى التسليم. تنبيهات البريد الإلكتروني قيد الإعداد.",
+ "Request sent.":"تم إرسال الطلب.",
+ "One more step: send a photo or PDF of your dental license by WhatsApp or email. Alignora checks your details, then invites your email to the portal.":"خطوة أخيرة: أرسل صورة أو ملف PDF لترخيص مزاولة مهنة طب الأسنان عبر واتساب أو البريد الإلكتروني. تراجع Alignora بياناتك ثم ترسل دعوة إلى بريدك الإلكتروني لدخول البوابة.",
  "Try the portal demo":"جرّب العرض التجريبي للبوابة",
  "Cases we treat":"الحالات التي نعالجها",
  "Common malocclusions that clear aligners can correct. Not sure about a case? Ask us before you submit.":"حالات سوء الإطباق الشائعة التي يعالجها التقويم الشفاف. لست متأكدًا من حالة؟ اسألنا قبل الإرسال.",
@@ -2522,7 +2545,7 @@ function fbCtx(){const m=/^#(?:c|s|view)-([\w.]+?)(?:-(?:plan|scans|draft))?$/.e
 const FBL={page:'Page',before:'Pages before it',role:'Signed in as',case:'Case',lang:'Language',screen:'Window size',browser:'Browser',errors:'Recent error messages'};
 const fbRows=c=>Object.keys(FBL).map(k=>{const v=Array.isArray(c[k])?c[k].join(' | '):c[k];return v?`<li><b>${FBL[k]}:</b> <span dir="ltr">${E(v)}</span></li>`:''}).join('');
 window.sendFeedback=async(cat,t,ctx)=>{if(!DB||!UID||REAL==='guest')return false;let n='';try{n=(REAL==='staff'?(me()||{}).name:(DOC||{}).name)||''}catch(x){}
- try{const r=DB.doc('inbox/'+UID),o=(await r.get()).data()||{},msg={k:'fb',cat:String(cat).slice(0,20),n:String(n).slice(0,120),t:String(t).slice(0,4000),at:Date.now()};if(ctx)msg.ctx=ctx;
+ try{const r=DB.doc(FBT+'/'+UID),o=(await r.get()).data()||{},msg={k:'fb',cat:String(cat).slice(0,20),n:String(n).slice(0,120),t:String(t).slice(0,4000),at:Date.now()};if(ctx)msg.ctx=ctx;
   await r.set({msgs:(o.msgs||[]).concat(msg).slice(-40)});return true}catch(x){return false}};
 function fbInit(){if(document.getElementById('fbb'))return;const w=document.createElement('div');w.id='fbw';
  w.innerHTML=`<button type="button" id="fbb" aria-label="Send feedback" aria-expanded="false" aria-controls="fbp" title="Send feedback"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9.5L5 21.6V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5v2h10V8H7zm0 4v2h7v-2H7z"/></svg></button>
