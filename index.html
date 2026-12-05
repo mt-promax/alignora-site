@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-S4CFwEAcwhZP8AWx7uEdmhjCReoVkPpHdb5bmiZ5nKY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-ibQiIKkHq82BDcdFFlLNmr6P3MIS9Z0Qu7lZa0AATpg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -721,6 +721,28 @@ header nav{padding-bottom:0}
 header nav a{display:flex;align-items:center;min-height:40px;padding-block:4px}
 main{padding-bottom:80px}
 }
+
+/* round 6: toast, approve-without-tick message, gated-page notice */
+:root{--errc:#B3261E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--errc:#FF8F86}}
+:root[data-theme="dark"]{--errc:#FF8F86}
+#toast,#toast.ok,#toast.info,#toast.err{display:flex;align-items:flex-start;gap:10px;width:max-content;max-width:min(440px,calc(100vw - 32px));bottom:24px;padding:12px 16px;border-radius:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:15px;font-weight:500;line-height:1.45;box-shadow:0 12px 30px -10px rgba(0,0,0,.35)}
+#toast[hidden]{display:none}
+#toast .ti{flex:none;margin-top:2px;color:var(--teal-text)}
+#toast.err{background:color-mix(in srgb,var(--errc) 10%,var(--surface));border-color:var(--errc);color:var(--errc)}
+#toast.err .ti{color:var(--errc)}
+#toast.out{opacity:0}
+@media (max-width:560px){#toast,#toast.ok,#toast.info,#toast.err{bottom:88px}}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes rvn{0%,100%{transform:translateX(0)}25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:no-preference){#toast:not([hidden]){animation:tin .18s ease-out}#toast.out{transition:opacity .18s}.chk.nudge{animation:rvn .25s ease-in-out}}
+.dec .ferr{margin-top:4px;color:var(--errc)}
+.chk.bad{outline:1px solid var(--errc);border-radius:8px;padding:6px 8px}
+#regnote{padding-top:24px}
+#regnote .ibar{margin-bottom:0}
+.ibar .btn.sm{margin-inline-start:auto}
+.ibar .btn.sm+.lnk{margin-inline-start:0}
+.ibar .ibx{min-width:40px;min-height:40px;display:inline-grid;place-items:center;color:var(--muted);text-decoration:none}
 </style>
 </head>
 <body data-role="guest">
@@ -920,7 +942,7 @@ main{padding-bottom:80px}
   </form>
 </div></section>
 
-<section data-page="register" id="register"><div class="wrap split">
+<section data-page="register" id="register"><div class="wrap" id="regnote" hidden><div class="ibar"><svg class="ii" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></svg><span>This page is for signed-in doctors. Sign in, or request access below.</span><button type="button" class="btn sm" id="regsi">Sign in</button><button type="button" class="lnk ibx" id="regx" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="wrap split">
   <div>
     <h2>Request doctor access</h2>
     <p class="sub">Tell us about your clinic. Alignora checks your license, name, email and phone number, then invites your email to the portal.</p>
@@ -1026,14 +1048,15 @@ document.getElementById('reg').addEventListener('submit',async e=>{e.preventDefa
  c.onclick=()=>{const fb=()=>{x.focus();x.select()};try{navigator.clipboard.writeText(t).then(()=>{c.textContent='Copied'},fb)}catch(_){fb()}}});
 
 const PG={account:'account',app:'app',staff:'staff',home:'home',login:'home',how:'home',doctors:'home',results:'home',contact:'home',treat:'home',aim:'home',portal:'demo',demo:'demo',review:'demo',security:'demo',records:'records',packages:'packages',faq:'faq',case:'case',register:'register'};
-const PT={results:'Before and after',register:'Request access',records:'Records guide',packages:'Packages',faq:'FAQ',case:'Submit a case',app:'My cases',staff:'Staff area',account:'Account',viewer:'3D viewer',demo:'Portal demo'},PT0=document.title; // page names for the browser tab
-function route(){const k=(location.hash||'#home').slice(1);let p=PG[k]||(/^c-[\w.-]+$/.test(k)?'app':/^s-[\w.-]+$/.test(k)?'staff':/^view-[\w.-]+-(plan|scans|draft)$/.test(k)?'viewer':'home');
-if(document.body.dataset.role==='guest'&&!['home','register','results','demo'].includes(p)&&!(p==='viewer'&&/^view-demo-/.test(k)))p=p==='case'?'register':'home'; // signed-out visitors: home page, Request access and the portal demo (with its 3D viewer) only; asking for the case form leads to Request access
-document.querySelectorAll('[data-page]').forEach(e=>e.hidden=e.dataset.page!==p);document.title=(PT[p]?PT[p]+' | ':'')+PT0;
+const PT={results:'Before and after',register:'Request access',records:'Records',packages:'Packages',faq:'FAQ',case:'New case',app:'My cases',staff:'Staff area',account:'Account',viewer:'3D viewer',demo:'Portal demo'},PT0=document.title;let CURP='home';function setTitle(){let ar=false;try{ar=I18N.get()==='ar'}catch(e){}const t=s=>{try{return ar&&AR[s]||s}catch(e){return s}},n=PT[CURP];document.title=(n?t(n)+' | ':'')+t(PT0)} // page names for the browser tab
+function route(){let gated=false;const k=(location.hash||'#home').slice(1);let p=PG[k]||(/^c-[\w.-]+$/.test(k)?'app':/^s-[\w.-]+$/.test(k)?'staff':/^view-[\w.-]+-(plan|scans|draft)$/.test(k)?'viewer':'home');
+if(document.body.dataset.role==='guest'&&!['home','register','results','demo'].includes(p)&&!(p==='viewer'&&/^view-demo-/.test(k))){gated=p==='case';p=gated?'register':'home'} // signed-out visitors: home page, Request access and the portal demo (with its 3D viewer) only; asking for the case form leads to Request access
+document.querySelectorAll('[data-page]').forEach(e=>e.hidden=e.dataset.page!==p);CURP=p;setTitle();{const n=document.getElementById('regnote');if(n)n.hidden=!(gated&&p==='register')}
 document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+p));
 {const cur=document.querySelector('nav a[aria-current]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({inline:'center',block:'nearest'})}
 window.onRoute&&window.onRoute(p);const el=document.getElementById(k);if(el&&!el.hidden&&k!==p&&k!=='home')el.scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
+{const si=document.getElementById('regsi'),xx=document.getElementById('regx');if(si)si.addEventListener('click',()=>{const b=document.getElementById('sbtn');if(b)b.click()});if(xx)xx.addEventListener('click',()=>{const n=document.getElementById('regnote');if(n)n.hidden=true})}
 const SLOTS=[{k:'up',l:'Upper arch scan',h:'STL file only',a:'.stl',r:1,x:['stl'],ex:'scans'},{k:'lo',l:'Lower arch scan',h:'STL file only',a:'.stl',r:1,x:['stl']},{k:'bt',l:'Bite scan',h:'STL file only. Bite on both sides, 3 to 5 teeth each',a:'.stl',r:1,x:['stl']},
  {k:'ip',l:'Intraoral photos',h:'Use cheek retractors and mirrors, flip mirror shots, no saliva or fingers',a:'image/*',r:1,m:1,i:1,rv:'ip'},
  {k:'ep',l:'Extraoral photos',h:'Plain light background, head level, no glasses',a:'image/*',r:1,m:1,i:1,rv:'ep'},
@@ -1088,7 +1111,8 @@ const fico=n=>/\.(stl|ply|obj)$/i.test(n||'')?SVG(20,1.8,'fi d3','<path d="M12 3
 function msgFx(b){try{if(!MS)return;if(Date.now()-MS.t>15000){MS=null;return}const l=b.querySelectorAll('.cp .bub');if(l.length>MS.n){MS=null;l[l.length-1].scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}catch(e){}}
 const ST=['Submitted','Records checking','Treatment planning','3D setup ready','Doctor review','Approved','Revision requested','Manufacturing','Quality control','Dispatched','Delivered'];
 const NAT=['image/png','image/jpeg','image/gif','image/webp','application/pdf'],MB=20971520;
-const when=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+const whenEn=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+const when=t=>{try{if(I18N.get()==='ar'&&ROLE!=='staff')return new Date(t).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){}return whenEn(t)};
 async function toB64(buf){let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)}
 async function pipe(buf,S){return new Response(new Blob([buf]).stream().pipeThrough(new S('gzip'))).arrayBuffer()}
 // STL, DICOM and ZIP are not file types the platform stores, so their bytes travel inside one that is. First as base64 text
@@ -1177,7 +1201,14 @@ async function upAll(list,el,label,soft){const st=list.map(f=>UPC.has(f)?'done':
  const out=[],fails=[];let err=null;for(let i=0;i<list.length;i++){if(st[i]!=='done'){st[i]='uploading';show()}try{out.push(await putOnce(list[i]));st[i]='done'}catch(e){st[i]='failed';err=err||e;out.push(null);fails.push({name:list[i].name,why:e.message||e.code||'error'});upErr(list[i],e)}}show();out.fails=fails;if(soft)return out;
  if(err){const n=st.filter(x=>x==='failed').length,er=new Error(`${n} file${n>1?'s':''} did not upload (${err.message||err.code||'error'}). Press the button again to retry; files already uploaded are kept.`);er.fails=fails;throw er}return out}
 // Inline message (pop-ups can be blocked inside the hosted page).
-function toast(m,ok){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');document.body.appendChild(t)}t.className=ok?'ok':'';t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},7000)}
+function toast(m,ok){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}
+ const k=ok==='info'?'info':ok?'ok':'err',ic={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',err:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/>'};
+ clearTimeout(toast.h);clearTimeout(toast.h2);t.className=k;t.setAttribute('role',k==='err'?'alert':'status');t.textContent=m;t.insertAdjacentHTML('afterbegin',SVG(18,2,'ti',ic[k]));t.hidden=false;
+ toast.h=setTimeout(()=>{t.classList.add('out');toast.h2=setTimeout(()=>{t.hidden=true;t.classList.remove('out')},180)},7000)}
+// Approve without the tick: the message goes under the checkbox, not into a toast.
+function rvWarn(){const b=document.getElementById('rv'),m=document.getElementById('rve');if(m)m.textContent='Please tick “I reviewed the 3D setup” first.';if(!b)return;b.setAttribute('aria-invalid','true');b.setAttribute('aria-describedby','rve');const l=b.closest&&b.closest('label');if(l){l.classList.add('bad');l.classList.remove('nudge');void l.offsetWidth;l.classList.add('nudge')}b.focus()}
+function rvClear(){const b=document.getElementById('rv'),m=document.getElementById('rve');if(m)m.textContent='';if(!b)return;b.removeAttribute('aria-invalid');b.removeAttribute('aria-describedby');const l=b.closest&&b.closest('label');if(l){l.classList.remove('bad');l.classList.remove('nudge')}}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='rv')rvClear()});
 addEventListener('beforeunload',e=>{if(BUSY){e.preventDefault();e.returnValue=''}});
 const errList=(h,a)=>`<div class="errs" role="alert" tabindex="-1"><b>${h}</b><ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div>`;
 const GEO=(()=>{
@@ -2050,7 +2081,7 @@ function casePage(c){const S=ROLE==='staff'&&!c._demo,pl=c.plan,f=c.form||{},d=c
   dn=c.decision,RR=['Tooth movement','Attachment','IPR','Occlusion','Midline','Overjet','Overbite','Other'];
  const dec=c.hold?`<section class="dec"><h4>This case is on hold</h4><p style="margin:0">Alignora is checking this case${S&&(gi(c).hold||c.hold).why?': '+E((gi(c).hold||c.hold).why):''}. Nothing is manufactured until the hold is lifted, and a message appears here when it is.</p></section>`
   :canDecide?`<section class="dec"><h4>Your decision on setup version ${E(pl.v)}</h4>${c.status==='Revision requested'?'<p style="margin:0 0 10px">You asked for changes to this version and Alignora is updating it. You can still approve it as it is.</p>':'<p style="margin:0 0 10px">Review the 3D setup and the treatment report below. Then approve the setup for manufacturing, or ask for changes.</p>'}
-  ${hasP?`<div class="chks" style="margin-bottom:12px">${vbtn}</div>`:''}${pkgOf(pl)?`<p style="margin:0 0 10px"><b>Package:</b> ${E(pkgText(pkgOf(pl)))}. Your EGP 500 down payment is deducted; the rest is paid at delivery.</p>`:''}<label class="chk"><input type="checkbox" id="rv">I reviewed the 3D setup (version ${E(pl.v)})</label>
+  ${hasP?`<div class="chks" style="margin-bottom:12px">${vbtn}</div>`:''}${pkgOf(pl)?`<p style="margin:0 0 10px"><b>Package:</b> ${E(pkgText(pkgOf(pl)))}. Your EGP 500 down payment is deducted; the rest is paid at delivery.</p>`:''}<label class="chk"><input type="checkbox" id="rv">I reviewed the 3D setup (version ${E(pl.v)})</label><p class="ferr" id="rve" role="alert"></p>
   <div style="margin:12px 0 4px"><button class="btn" data-a="approve">Approve for manufacturing</button></div>
   <details><summary>Request a revision instead</summary><div class="g" style="margin-top:10px"><label>Revision reason<select id="rr">${RR.map(x=>`<option>${x}</option>`).join('')}</select></label></div><label>Instructions <span class="hint">(required: what should be changed)</span><textarea id="rn" rows="2" aria-describedby="rne"></textarea></label><p class="err" id="rne" role="alert" style="margin:4px 0 0"></p><div style="margin-top:8px"><button class="btn ghost sm" data-a="revise">Request revision</button></div></details></section>`
   :(!S&&pl&&dn&&dn.type==='approved'&&dn.v===pl.v?`<section class="dec"><h4>You approved setup version ${E(pl.v)}</h4><p style="margin:0">Approved ${when(dn.at)}.${dn.pkg||pkgOf(pl)?' Package: '+E(dn.pkg||pkgText(pkgOf(pl)))+'.':''} Alignora manufactures from this version; you can follow each step under Case version &amp; progress.</p></section>`:'');
@@ -2263,7 +2294,7 @@ function tmHTML(c,d,ro){d=d||{};const pres=(PR&&PR.pres&&!ro)?new Set(PR.pres):(
   return`<div class="ipg"><span class="ipl" style="grid-row:${r.s1}">Step 1</span><span class="ipl" style="grid-row:${r.s2}">Step 2</span>${arch.map((t,i)=>`<div class="tt3${has(t)?'':' gone'}" style="grid-column:${2*i+2};grid-row:${r.t}">${t}</div>${i<pr.length?[1,2].map(s=>`<div class="ipc${i===7?' mid':''}" style="grid-column:${2*i+3};grid-row:${s===1?r.s1:r.s2}">${ipIn(s,pr[i][0],pr[i][1])}</div>`).join(''):''}`).join('')}</div>`};
  const tot=arch=>{let n=0;cts(arch).forEach(([a,b])=>[1,2].forEach(s=>{const v=+ip[s+'_'+a+'_'+b];if(v>0)n+=v}));return n.toFixed(2).replace(/0$/,'')};
  return`<div class="tmw"${id('tmw')}><div class="tmh"><h4>Treatment Report</h4><span class="hint">${ro?'Prepared by Alignora':'Fill in every part; the doctor sees this page as the Treatment Report'}</span></div>
- <div class="tmg"><div><small>Doctor</small><b>${E((c.doctor||{}).name||'')}</b></div><div><small>Patient code</small><b>${E(c.code)}</b></div><div><small>Report date</small><b>${when(d.at||Date.now()).split(',').slice(0,2).join(',')}</b></div><div><small>Attachment template</small><label class="chk"><input type="checkbox"${id('tmt')}${d.tpl!==false?' checked':''}${dis}>Aligner No. 0</label></div>
+ <div class="tmg"><div><small>Doctor</small><b>${E((c.doctor||{}).name||'')}</b></div><div><small>Patient code</small><b>${E(c.code)}</b></div><div><small>Report date</small><b>${whenEn(d.at||Date.now()).split(',').slice(0,2).join(',')}</b></div><div><small>Attachment template</small><label class="chk"><input type="checkbox"${id('tmt')}${d.tpl!==false?' checked':''}${dis}>Aligner No. 0</label></div>
   <div><small>Upper aligners</small><b>0 to <span${id('tmu')}>${nAl||'—'}</span></b></div><div><small>Lower aligners</small><b>0 to <span${id('tml')}>${nl||'—'}</span></b></div><div><small>Change aligners every</small>${ro?`<b>${E(days)} days</b>`:`<span class="dy"><input type="number" min="1" max="60" inputmode="numeric"${id('tmd')} value="${E(days)}"> days</span>`}</div><div></div></div>
  <h5>Attachments / engagers <span class="hint">Tick = attachment on this tooth</span></h5>
  <div class="chartw"><div class="ch2">${UP.map(t=>tooth(t,true)).join('')}</div><div class="ch2">${LO.map(t=>tooth(t,false)).join('')}</div></div>
@@ -2276,7 +2307,7 @@ function tmHTML(c,d,ro){d=d||{};const pres=(PR&&PR.pres&&!ro)?new Set(PR.pres):(
  <div class="tm2"><div><h5>IPR notes</h5><ul class="hint"><li>Reduce enamel only at the marked contacts, by the amount shown.</li><li>If space already exists at a marked contact, reduce only what is still needed.</li><li>Measure with an IPR gauge; with 0.2 mm strips, split larger amounts over visits.</li><li>Do each step before the aligner number stated above.</li><li>Tight contacts at follow-up block planned movement: check with floss. Any extra IPR should be minimal, recorded, and reported to Alignora.</li></ul></div>
   <div><h5>Special requests / lab notes</h5>${ro?`<p>${E(d.notes||'None')}</p>`:`<textarea rows="5"${id('tmn')}>${E(d.notes||'')}</textarea>`}</div></div>
  <p class="hint" style="margin:10px 0 4px">The treating doctor is responsible for diagnosis, approval of the treatment plan and all clinical procedures.</p>
- <div class="tmg"><div><small>Approved by (doctor)</small><b>${dec?E((c.doctor||{}).name||'Doctor'):'<span class="hint">Pending the doctor’s approval</span>'}</b></div><div><small>Date</small><b>${dec?when(dec.at):'—'}</b></div></div></div>`}
+ <div class="tmg"><div><small>Approved by (doctor)</small><b>${dec?E((c.doctor||{}).name||'Doctor'):'<span class="hint">Pending the doctor’s approval</span>'}</b></div><div><small>Date</small><b>${dec?whenEn(dec.at):'—'}</b></div></div></div>`}
 function tmRead(){const $=id=>document.getElementById(id),v=id=>(($(id)||{}).value||'').trim(),num=x=>parseFloat(String(x).replace(',','.')),E2=[],ipr=[];
  const n1=parseInt(v('ip1n'))||0,n2=parseInt(v('ip2n'))||0;
  for(const[a,b]of[...cts(UP),...cts(LO)])for(const s of[1,2]){const raw=v(`ip${s}_${a}_${b}`);if(!raw)continue;const mm=num(raw);if(!(mm>0&&mm<=0.6)){E2.push(`IPR ${a}/${b} step ${s}: “${raw}” is not a valid amount (0.05 to 0.6 mm).`);continue}ipr.push({a,b,mm,n:s===1?n1:n2,s})}
@@ -2324,7 +2355,7 @@ const caseClick=async(e,getC)=>{const lf=e.target.closest('[data-lf]');if(lf){LF
  const a=t.dataset.a,$=id=>document.getElementById(id);if(t.tagName==='BUTTON')t.disabled=true;
  try{if(a==='demoreset'){Object.keys(DEMO).forEach(k=>delete DEMO[k]);Object.assign(DEMO,JSON.parse(DEMO0))}
  else if(a==='msg'){const v=$('mi').value.trim();if(!v){toast('Write your message first.');$('mi').focus();t.disabled=false;return}MS={n:(c.msgs||[]).length,t:Date.now()};await cref(c).update({msgs:(c.msgs||[]).concat({w:ROLE==='staff'&&!c._demo?'staff':'doctor',t:v,at:Date.now()})})}
- else if(a==='approve'){if(c.hold){toast('This case is on hold.')}else if(!canDec(c)){toast('There is no setup waiting for your decision on this case.')}else if(!$('rv').checked){toast('Please tick “I reviewed the 3D setup” first.')}else{const dc={type:'approved',v:c.plan.v,at:Date.now(),uid:UID,name:whoN(),pkg:pkgText(pkgOf(c.plan))};await cref(c).update({status:'Approved',decision:dc,decisions:(c.decisions||[]).concat(dc).slice(-30),log:log(c,'Approved',{v:c.plan.v})})}}
+ else if(a==='approve'){if(c.hold){toast('This case is on hold.')}else if(!canDec(c)){toast('There is no setup waiting for your decision on this case.')}else if(!$('rv').checked){rvWarn();t.disabled=false;return}else{const dc={type:'approved',v:c.plan.v,at:Date.now(),uid:UID,name:whoN(),pkg:pkgText(pkgOf(c.plan))};await cref(c).update({status:'Approved',decision:dc,decisions:(c.decisions||[]).concat(dc).slice(-30),log:log(c,'Approved',{v:c.plan.v})})}}
  else if(a==='revise'){const r=$('rr').value,n=$('rn').value.trim(),m=$('rne');
   if(c.hold||!canDec(c)){toast(c.hold?'This case is on hold.':'There is no setup waiting for your decision on this case.');t.disabled=false;return}
   if(!n){if(m)m.textContent='Please write what should be changed, so the planner knows what to do.';$('rn').setAttribute('aria-invalid','true');$('rn').focus();t.disabled=false;return}
@@ -2619,6 +2650,9 @@ window.onRoute=p=>{if(p!=='viewer'&&VP){VP.stop();VP=null;VPK=''}if(p==='app')dr
    ARD holds texts that the page builds from parts or shows from saved data, and ARX the ones with a name, number or date inside.
    The staff area, the 3D viewer and the treatment report stay in English. What is saved in a case stays English too. ---- */
 const AR={"Skip to content":"انتقل إلى المحتوى",
+ "This page is for signed-in doctors. Sign in, or request access below.":"هذه الصفحة للأطباء المسجّلين. سجّل الدخول أو اطلب حسابًا أدناه.",
+ "Alignora — Digital Orthodontics. Simplified.":"Alignora — تقويم الأسنان الرقمي، ببساطة.",
+ "Account":"الحساب",
  "What happens next":"ماذا يحدث بعد ذلك",
  "Send this form with a photo or PDF of your license.":"أرسل هذا النموذج مع صورة أو ملف PDF لترخيص مزاولة المهنة.",
  "Alignora checks your license and details.":"تتحقق Alignora من الترخيص والبيانات.",
@@ -3286,7 +3320,8 @@ const I18N=(()=>{const ATT=['placeholder','aria-label','title','alt'],TN=new Wea
   apply();for(const id of['langb','langn']){const b=document.getElementById(id);if(b){b.textContent=lang==='ar'?'English':'العربية';b.lang=lang==='ar'?'en':'ar'}}
   // while Arabic is on, text the page adds later (record tabs, form messages, the account badge) is translated as it appears
   if(lang==='ar'&&!mo&&window.MutationObserver){mo=new MutationObserver(rs=>{if(rs.some(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;return t&&!t.closest('[data-noi18n]')}))later()});mo.observe(document.body,{childList:true,subtree:true,characterData:true})}
-  if(lang==='en'&&mo){mo.disconnect();mo=null}}
+  if(lang==='en'&&mo){mo.disconnect();mo=null}
+  try{window.setTitle&&setTitle()}catch(e){}}
  return{set,get:()=>lang}})();
 /* ---- feedback: a floating button (bottom corner, every page) opens a small form for suggestions, bugs and other issues.
    A report is saved in inbox/{sender id} with k:'fb' and is listed for admins on the staff page. The page cannot send email;
