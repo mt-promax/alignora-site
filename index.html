@@ -494,7 +494,7 @@ button.lnk{min-height:24px;min-width:24px;padding-block:4px}
   </div>
 </div></section>
 
-<section data-page="account" id="account" class="enonly" dir="ltr" lang="en" data-noi18n><div class="wrap">
+<section data-page="account" id="account"><div class="wrap">
   <h2>Account settings</h2>
   <div id="accbody"><p class="hint">Loading your account…</p></div>
 </div></section>
@@ -505,13 +505,13 @@ button.lnk{min-height:24px;min-width:24px;padding-block:4px}
   <div id="staffbody" style="margin-top:40px"></div>
 </div></section>
 
-<section data-page="app" id="app" class="enonly" dir="ltr" lang="en" data-noi18n><div class="wrap">
+<section data-page="app" id="app"><div class="wrap">
   <div class="apph"><h2>My cases</h2><span class="pill" id="rolepill">Checking access</span></div>
   <p class="sub">Doctors see only their own cases. Alignora staff see every case. Open a case to see its details, progress and 3D setup.</p>
   <div id="appbody" style="margin-top:40px"></div>
 </div></section>
 
-<section data-page="demo" id="demo" class="enonly" dir="ltr" lang="en" data-noi18n><div class="wrap">
+<section data-page="demo" id="demo"><div class="wrap">
   <div class="apph"><h2>Portal demo</h2><span class="pill">Sample case</span></div>
   <p class="sub">A made-up case that shows what a doctor sees in the portal. It is not one of your cases, and nothing you do here is saved.</p>
   <div id="demobody" style="margin-top:40px"></div>
@@ -599,7 +599,7 @@ button.lnk{min-height:24px;min-width:24px;padding-block:4px}
   </div>
 </div></section>
 
-<section data-page="case" id="case" style="background:var(--surface);border-block:1px solid var(--line)" class="enonly" dir="ltr" lang="en" data-noi18n><div class="wrap">
+<section data-page="case" id="case" style="background:var(--surface);border-block:1px solid var(--line)"><div class="wrap">
   <h2>Submit a case</h2>
   <p class="sub">Go through the steps and upload your records. Your case is private: only you and Alignora staff can open it. You need to be signed in with an invited doctor account.</p>
   <form id="cf" style="margin-top:40px" novalidate>
@@ -707,7 +707,7 @@ document.getElementById('mid').innerHTML=['Upper','Lower'].map(u=>`<label>${u} m
 document.getElementById('prefs').innerHTML=sel('Treatment approach',['Aesthetic','Full arch correction'])+sel('Arches to treat',['Both','Upper','Lower'])+sel('IPR',['If needed','Yes','No'])+sel('Engagers / attachments',['If needed','Yes','No'])+['Overjet','Overbite','Arch form','Canine relation','Molar relation'].map(n=>sel(n,MR)).join('');
 const U=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],L=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
 const row=(k,a)=>a.map(t=>`<label>${t}<input type="checkbox" name="${k}" value="${t}" aria-label="${k} ${t}"></label>`).join('');
-document.getElementById('charts').innerHTML=[['Do not move','bridges, ankylosed teeth, implants'],['Avoid attachments','facial restorations, veneers, crowns'],['Extract before treatment','planned extractions']].map(([k,h])=>`<div><b>${k}</b> <span class="hint">${h}</span><div class="tw"><div class="tc">${row(k+' U',U)}<span class="mid"></span>${row(k+' L',L)}</div></div></div>`).join('');
+document.getElementById('charts').innerHTML=[['Do not move','bridges, ankylosed teeth, implants'],['Avoid attachments','facial restorations, veneers, crowns'],['Extract before treatment','planned extractions']].map(([k,h])=>`<div><b>${k}</b> <span class="hint">${h}</span><div class="tw" dir="ltr"><div class="tc">${row(k+' U',U)}<span class="mid"></span>${row(k+' L',L)}</div></div></div>`).join('');
 document.getElementById('today').valueAsDate=new Date();
 // E makes text safe inside the page and inside quoted attributes (href, value, data-...). Quotes are escaped too, so text typed by one
 // person cannot add an attribute of its own on someone else's page.
@@ -1695,7 +1695,7 @@ function ddraw(){const b=document.getElementById('demobody');if(!b)return;const 
 const cref=c=>c._demo?{update:async o=>{Object.assign(DEMO,o)}}:DB.doc(`cases/${c._u}/c/${c._id}`);
 const vo=(c,vt)=>vt==='plan'&&c.plan?{up:c.plan.up||[],lo:c.plan.lo||[],R:c.plan.R,att:c.plan.att,abs:c.plan.abs,ipr:c.plan.ipr,gu:c.plan.gu,gl:c.plan.gl,init:c.plan.init}:{up:c.files.up||[],lo:c.files.lo||[],scan:1}; // scan: the doctor's own scans, before any plan
 function repHTML(c){const p=c.plan;if(!p)return'';const R=p.R||{},g=R.an&&R.an.length?`<table>${R.an.map(x=>`<tr><th>${E(x[0])}</th><td>${E(x[1])}</td><td>${E(x[2])}</td></tr>`).join('')}</table>`:'';
- return `<details open><summary>Treatment report</summary>${tmHTML(c,p,true)}${(p.renders||[]).length?`<div class="rn">${p.renders.map(i=>`<img src="${E(/^data:/.test(i)?i:'/_blob/'+i)}" alt="Setup render" loading="lazy">`).join('')}</div>`:''}${g}${(R.calc||[]).length?`<table>${R.calc.map(x=>`<tr><td>${E(x[0])}</td><td>${E(x[1])}</td></tr>`).join('')}</table>`:''}</details>`}
+ return `<details open><summary>Treatment report</summary><div dir="ltr" lang="en" data-noi18n>${tmHTML(c,p,true)}${(p.renders||[]).length?`<div class="rn">${p.renders.map(i=>`<img src="${E(/^data:/.test(i)?i:'/_blob/'+i)}" alt="Setup render" loading="lazy">`).join('')}</div>`:''}${g}${(R.calc||[]).length?`<table>${R.calc.map(x=>`<tr><td>${E(x[0])}</td><td>${E(x[1])}</td></tr>`).join('')}</table>`:''}</div></details>`}
 function selFromHash(){const m=/^#c-([\w.-]+)$/.exec(location.hash||'');if(!m)return null;return Object.keys(CASES).find(k=>CASES[k]._id===m[1])||'?'+m[1]}
 const TYPES={new:'New case',refinement:'Refinement',mid:'Mid-course adjustment','mid-course':'Mid-course adjustment',retainer:'Retainer'};
 function typeLabel(c){const raw=String((c.form||{}).ctype||c.type||'').trim().toLowerCase();if(TYPES[raw])return TYPES[raw];const l=Object.values(TYPES).find(v=>v.toLowerCase()===raw);return l||'New case'}
@@ -1765,7 +1765,7 @@ function casePage(c){const S=ROLE==='staff'&&!c._demo,pl=c.plan,f=c.form||{},d=c
  ${S?`<div class="note">Staff tools (assign, documents, treatment plan, release) are in the <a href="#staff">Staff area</a>.</div>`:''}
  <section><h4>Messages</h4>${(c.msgs||[]).map(m=>`<div class="bub${m.w===(S?'staff':'doctor')?' me':''}"><small>${m.w==='staff'?'Alignora':'Doctor'} · ${when(m.at)}</small>${E(m.t)}</div>`).join('')||'<p class="hint">No messages yet.</p>'}<div class="g" style="grid-template-columns:1fr auto;margin-top:10px"><input id="mi" placeholder="Write a message" aria-label="Message"><button class="btn sm" data-a="msg">Send</button></div></section>
  <section><h4>Records</h4>${recMiss(c,S)}<ul>${fl||'<li class="hint">No files</li>'}</ul>${f.cbl&&/^https?:\/\//i.test(f.cbl)?`<p style="margin:4px 0 10px"><b>CBCT link</b>: <a class="back" href="${E(f.cbl)}" target="_blank" rel="noopener noreferrer">open the CBCT</a> <small>(opens outside Alignora)</small></p>`:''}${archHTML(c,S)}${AS&&!c._demo?`<details id="ard"${AROPEN?' open':''}><summary>Add records</summary><div class="g"><label>Record type<select id="ars">${WS.map(s=>`<option value="${s.k}">${E(s.l)}</option>`).join('')}</select></label><label>Files<input type="file" id="arf" multiple accept="${WS[0].a}"></label></div><p class="hint" id="arh" style="margin:0 0 8px">${E(WS[0].h)}. A new upper, lower or bite scan replaces the current one, which moves to Archived records.</p><label>Note (optional)<input id="arn" placeholder="${S?'e.g. Replaced the bite scan':'e.g. New lower occlusal photo as requested'}"></label><div style="margin-top:8px"><button class="btn sm" data-a="addrec">Add to this case</button> <span class="hint" id="arst" role="status"></span></div><div id="arup"></div><p class="hint" style="margin:8px 0 0">Files are added to this case; ${S?'the doctor':'Alignora'} gets a message. Up to about 20 MB per file.</p></details>`:''}</section>
- <section><details><summary>Full case form</summary><ul>${Object.entries(f).filter(([k,v])=>v!==''&&v!=null&&!(S&&(k==='pn'||k==='pb'))).map(([k,v])=>`<li><b>${E(k)}</b>: ${E([].concat(v).join(', '))}</li>`).join('')}</ul></details></section></div>`}
+ <section><details><summary>Full case form</summary><ul dir="ltr" lang="en" data-noi18n>${Object.entries(f).filter(([k,v])=>v!==''&&v!=null&&!(S&&(k==='pn'||k==='pb'))).map(([k,v])=>`<li><b>${E(k)}</b>: ${E([].concat(v).join(', '))}</li>`).join('')}</ul></details></section></div>`}
 function draw(){const b=document.getElementById('appbody');if(!b)return;const pill=document.getElementById('rolepill');pill.textContent={staff:'Alignora staff',doctor:'Doctor',guest:'Guest'}[ROLE];
  if(ROLE==='guest'){b.innerHTML='<div class="card"><h3>Sign in to see your cases</h3><p>The portal is open to doctors and Alignora staff that Alignora has invited. Open this page while signed in to your invited account. <a href="#register" style="color:var(--teal-d);font-weight:600">Request access</a> or <a href="#demo" style="color:var(--teal-d);font-weight:600">see the demo</a>.</p></div>';return}
  const s=selFromHash();if(s!==SEL){SEL=s;VT=null;RX=null}
@@ -1869,7 +1869,7 @@ function accDraw(){const b=document.getElementById('accbody');if(!b)return;
   <div class="chks"><button class="btn ghost sm" data-ac="bradd">Add a branch</button><button class="btn sm" data-ac="branches">Save branches</button></div></fieldset>
  <fieldset class="fs"><legend>Treatment and protocol preferences</legend><p class="hint" style="margin:0">Your standing preferences. They appear under Special requests on every case you submit.</p>
   <textarea id="acpf" rows="4" placeholder="e.g. Maximum IPR 0.3 mm per contact; no attachments on lower incisors; change aligners every 10 days; Aligner No. 0 always">${E(D.prefs||'')}</textarea><div><button class="btn sm" data-ac="prefs">Save preferences</button></div></fieldset>`}
- <fieldset class="fs"><legend>Sign-in and password</legend><p class="hint" style="margin:0">You sign in with your claude.ai account${ME&&ME.email?' ('+E(ME.email)+')':''}, so the sign-in email and password are changed there. When Alignora moves to its own server, sign-in will use Google and these settings will move here.</p></fieldset></div>`}
+ <fieldset class="fs"><legend>Sign-in and password</legend><p class="hint" style="margin:0">${window.ALIGNORA_BACKEND?'You sign in with a code that Alignora emails to you'+(ME&&ME.email?' at '+E(ME.email):'')+'. There is no password. To change the sign-in address, write to Alignora.':'You sign in with your claude.ai account'+(ME&&ME.email?' ('+E(ME.email)+')':'')+', so the sign-in email and password are changed there. When Alignora moves to its own server, sign-in will use Google and these settings will move here.'}</p></fieldset></div>`}
 async function saveDoc(p,msg){DOC=Object.assign({},DOC||{},p);await DB.doc('doctors/'+DU()).set(DOC);badge();fillWizard();accDraw();if(msg)toast(msg,1)}
 const brRead=()=>[...document.querySelectorAll('[id^=brn]')].map(x=>{const i=x.id.slice(3);return{n:x.value.trim(),a:document.getElementById('bra'+i).value.trim(),p:document.getElementById('brp'+i).value.trim()}});
 {const ab=document.getElementById('accbody');
@@ -2290,10 +2290,11 @@ document.getElementById('staffbody').addEventListener('click',async e=>{const t=
  if(t.tagName==='BUTTON')t.disabled=false;SLAST='';sdraw()});
 window.onRoute=p=>{if(p!=='viewer'&&VP){VP.stop();VP=null;VPK=''}if(p==='app')draw();if(p==='staff'){ARQT=0;sdraw()}if(p==='demo')ddraw();else{const x=document.getElementById('demobody');if(x&&x.innerHTML){x.innerHTML='';DLAST=''}}if(p==='viewer')vdraw()};
 /* ---- language: English or Arabic. The Arabic text comes from source/ar.js and replaces the English in place, so the pages keep
-   one markup; switching back restores the English. Parts marked data-noi18n (case pages, case form, staff area, viewer) are skipped. ---- */
-/* ---- Arabic, part 1: the public pages (home, before and after, records, packages, FAQ, request access, contact, header, footer).
+   one markup; switching back restores the English. Parts marked data-noi18n (staff area, 3D viewer, treatment report) are skipped. ---- */
+/* ---- Arabic: the public pages and the doctor's pages (case form, My cases and case pages, account settings, portal demo).
    AR maps the English text exactly as it appears on the page (spaces collapsed) to Arabic; text that is not listed stays English.
-   ARX holds the few texts built from parts. The case pages, case form, staff area and 3D viewer are not translated yet. ---- */
+   ARD holds texts that the page builds from parts or shows from saved data, and ARX the ones with a name, number or date inside.
+   The staff area, the 3D viewer and the treatment report stay in English. What is saved in a case stays English too. ---- */
 const AR={
  // header and footer
  "Home":"الرئيسية",
@@ -2504,12 +2505,388 @@ const AR={
  "Thank you. Alignora has received your message.":"شكراً لك. وصلت رسالتك إلى Alignora.",
  "Send another":"إرسال رسالة أخرى",
  "Feedback can be saved only when you are signed in to the portal. Please use the Contact section on the home page instead.":"يمكن حفظ الملاحظات فقط بعد تسجيل الدخول إلى البوابة. من فضلك استخدم قسم التواصل في الصفحة الرئيسية.",
- "Your message could not be saved. Please try again.":"تعذر حفظ رسالتك. من فضلك حاول مرة أخرى."
+ "Your message could not be saved. Please try again.":"تعذر حفظ رسالتك. من فضلك حاول مرة أخرى.",
+ // the doctor's pages: case form, My cases, case page, account settings, demo
+ "Checking access":"جارٍ التحقق من الحساب",
+ "Doctors see only their own cases. Alignora staff see every case. Open a case to see its details, progress and 3D setup.":"يرى كل طبيب حالاته فقط، ويرى فريق Alignora كل الحالات. افتح أي حالة لترى تفاصيلها وسير العمل والتصميم ثلاثي الأبعاد.",
+ "Portal demo":"عرض تجريبي للبوابة",
+ "Sample case":"حالة تجريبية",
+ "A made-up case that shows what a doctor sees in the portal. It is not one of your cases, and nothing you do here is saved.":"حالة غير حقيقية توضّح ما يراه الطبيب في البوابة. ليست من حالاتك، ولا يُحفظ أي شيء تفعله هنا.",
+ "Try it: open the report, send a message, approve the setup or request a revision.":"جرّب: افتح التقرير، أرسل رسالة، اعتمد التصميم أو اطلب تعديلًا.",
+ "Start the demo again":"ابدأ العرض التجريبي من جديد",
+ "Submit a case":"إرسال حالة",
+ "Go through the steps and upload your records. Your case is private: only you and Alignora staff can open it. You need to be signed in with an invited doctor account.":"اتبع الخطوات وارفع سجلات الحالة. حالتك خاصة: لا يفتحها إلا أنت وفريق Alignora. يجب أن تكون مسجّلًا الدخول بحساب طبيب مدعو.",
+ "Loading your account…":"جارٍ تحميل حسابك…",
+ "Doctor information":"بيانات الطبيب",
+ "Doctor's name":"اسم الطبيب",
+ "Contact number":"رقم التواصل",
+ "Branch":"الفرع",
+ "Clinic / practice address":"عنوان العيادة",
+ "Patient information":"بيانات المريض",
+ "Patient's name or reference":"اسم المريض أو رمزه",
+ "Date of birth":"تاريخ الميلاد",
+ "Date of submission":"تاريخ الإرسال",
+ "Gender":"النوع",
+ "Male":"ذكر",
+ "Female":"أنثى",
+ "Chief complaint and goals":"الشكوى الرئيسية والأهداف",
+ "Chief complaint":"الشكوى الرئيسية",
+ "Treatment goals / instructions":"أهداف العلاج / التعليمات",
+ "Diagnosis":"التشخيص",
+ "Treatment preferences":"تفضيلات العلاج",
+ "Tooth charts":"مخططات الأسنان",
+ "tick the teeth":"حدّد الأسنان",
+ "Upload the records":"رفع السجلات",
+ "CBCT link":"رابط CBCT",
+ "(optional) Google Drive, Dropbox or similar. Set sharing to “anyone with the link can view”.":"(اختياري) Google Drive أو Dropbox أو ما يشبههما. اجعل المشاركة «أي شخص لديه الرابط يمكنه العرض».",
+ "Additional notes":"ملاحظات إضافية",
+ "Doctor's confirmation":"إقرار الطبيب",
+ "By signing, I confirm the diagnosis, request treatment planning, and will approve the final plan before production.":"بتوقيعي أؤكد التشخيص، وأطلب تخطيط العلاج، وسأعتمد الخطة النهائية قبل التصنيع.",
+ "Package":"الباقة",
+ "Selected by Alignora after planning":"تحددها Alignora بعد التخطيط",
+ "Lite (up to 10 per arch)":"Lite (حتى 10 لكل فك)",
+ "Core (11 to 20 per arch)":"Core (من 11 إلى 20 لكل فك)",
+ "Complete (21 to 30 per arch)":"Complete (من 21 إلى 30 لكل فك)",
+ "I confirm the patient has consented to sharing these records with Alignora.":"أقرّ بأن المريض وافق على مشاركة هذه السجلات مع Alignora.",
+ "Doctor's signature (type your full name)":"توقيع الطبيب (اكتب اسمك كاملًا)",
+ "Back":"السابق",
+ "Continue":"متابعة",
+ "Submit case":"إرسال الحالة",
+ "Case received. Alignora will check your records and assign a patient code.":"تم استلام الحالة. ستراجع Alignora السجلات وتحدد رمزًا للمريض.",
+ "Doctor and patient":"الطبيب والمريض",
+ "Preferences":"التفضيلات",
+ "Canine R":"الناب الأيمن",
+ "Canine L":"الناب الأيسر",
+ "Molar R":"الرحى اليمنى",
+ "Molar L":"الرحى اليسرى",
+ "Write the class, e.g. Class I":"اكتب التصنيف، مثل Class I",
+ "Upper midline":"خط المنتصف العلوي",
+ "Lower midline":"خط المنتصف السفلي",
+ "Centered":"في المنتصف",
+ "Shifted right":"منحرف لليمين",
+ "Shifted left":"منحرف لليسار",
+ "Treatment approach":"أسلوب العلاج",
+ "Aesthetic":"تجميلي",
+ "Full arch correction":"تصحيح كامل للقوس",
+ "Arches to treat":"الفكوك المطلوب علاجها",
+ "Both":"الفكّان",
+ "Upper":"العلوي",
+ "Lower":"السفلي",
+ "If needed":"عند الحاجة",
+ "Yes":"نعم",
+ "No":"لا",
+ "Engagers / attachments":"نقاط التثبيت (Engagers / Attachments)",
+ "Overjet":"البروز الأفقي (Overjet)",
+ "Overbite":"التراكب العمودي (Overbite)",
+ "Arch form":"شكل القوس",
+ "Canine relation":"علاقة الأنياب",
+ "Molar relation":"علاقة الأرحاء",
+ "Maintain":"إبقاء كما هو",
+ "Improve":"تحسين",
+ "Idealise":"الوصول للمثالي",
+ "Do not move":"أسنان لا تُحرَّك",
+ "bridges, ankylosed teeth, implants":"جسور، أسنان ملتحمة بالعظم، زرعات",
+ "Avoid attachments":"أسنان بلا نقاط تثبيت",
+ "facial restorations, veneers, crowns":"حشوات أمامية، فينير، تيجان",
+ "Extract before treatment":"أسنان تُخلع قبل العلاج",
+ "planned extractions":"خلع مخطَّط له",
+ "Upper arch scan":"مسح الفك العلوي",
+ "Lower arch scan":"مسح الفك السفلي",
+ "Bite scan":"مسح العضّة",
+ "Required":"مطلوب",
+ "STL file only":"ملف STL فقط",
+ "STL file only. Bite on both sides, 3 to 5 teeth each":"ملف STL فقط. العضّة من الجانبين، من 3 إلى 5 أسنان في كل جانب",
+ "Use cheek retractors and mirrors, flip mirror shots, no saliva or fingers":"استخدم مبعدات الخد والمرايا، واعكس صور المرآة، بلا لعاب أو أصابع",
+ "Plain light background, head level, no glasses":"خلفية فاتحة سادة، والرأس مستقيم، وبدون نظارة",
+ "JPG, PNG, PDF or DICOM":"JPG أو PNG أو PDF أو DICOM",
+ "JPG, PNG, PDF or DICOM. Optional: a lateral ceph or a CBCT link":"JPG أو PNG أو PDF أو DICOM. اختياري: أشعة سيفالومترية جانبية أو رابط CBCT",
+ "DICOM or ZIP":"DICOM أو ZIP",
+ "See examples":"عرض أمثلة",
+ "Choose file":"اختر ملفًا",
+ "Replace":"استبدال",
+ "Your records":"سجلاتك",
+ "Some records are missing":"بعض السجلات ناقصة",
+ "You can add them now, or submit and send them later with Add records on the case page. Planning may wait until they arrive.":"يمكنك إضافتها الآن، أو إرسال الحالة ثم إضافتها لاحقًا من «إضافة سجلات» في صفحة الحالة. قد ينتظر التخطيط حتى تصل.",
+ "Add them now":"أضفها الآن",
+ "Submit without the missing records":"إرسال الحالة بدون السجلات الناقصة",
+ "There is a problem":"توجد مشكلة",
+ "please tick this box":"من فضلك ضع علامة هنا",
+ "please choose one":"من فضلك اختر واحدًا",
+ "please fill this in":"من فضلك املأ هذا الحقل",
+ "enter a full link starting with https://":"اكتب رابطًا كاملًا يبدأ بـ https://",
+ "check the format":"راجع الصيغة",
+ "Missing records: add them, or tick “Submit without the missing records”.":"سجلات ناقصة: أضفها، أو ضع علامة على «إرسال الحالة بدون السجلات الناقصة».",
+ "Your files are still uploading.":"ما زالت ملفاتك تُرفع.",
+ "Please keep this page open and wait for the confirmation. You do not need to press Submit again.":"من فضلك أبقِ هذه الصفحة مفتوحة وانتظر التأكيد. لا تحتاج إلى الضغط على «إرسال» مرة أخرى.",
+ "Sign in required":"يجب تسجيل الدخول",
+ "Only invited doctors can submit cases.":"الأطباء المدعوون فقط يمكنهم إرسال الحالات.",
+ "Uploading, please wait":"جارٍ الرفع، من فضلك انتظر",
+ "Uploading your records.":"جارٍ رفع سجلاتك.",
+ "Keep this page open until the case is saved.":"أبقِ هذه الصفحة مفتوحة حتى تُحفظ الحالة.",
+ "Files":"الملفات",
+ "waiting":"في الانتظار",
+ "uploading":"جارٍ الرفع",
+ "done":"تم",
+ "failed":"فشل",
+ "Saving the case":"جارٍ حفظ الحالة",
+ "Saving":"جارٍ الحفظ",
+ "The case was not submitted yet.":"لم تُرسل الحالة بعد.",
+ "Sign in to see your cases":"سجّل الدخول لترى حالاتك",
+ "The portal is open to doctors and Alignora staff that Alignora has invited. Open this page while signed in to your invited account.":"البوابة متاحة للأطباء ولفريق Alignora ممن دعتهم Alignora. افتح هذه الصفحة وأنت مسجّل الدخول بحسابك المدعو.",
+ "or":"أو",
+ "see the demo":"شاهد العرض التجريبي",
+ "No cases yet.":"لا توجد حالات بعد.",
+ "This case isn’t available":"هذه الحالة غير متاحة",
+ "It may still be loading, or it isn’t linked to your account.":"ربما ما زالت تُحمَّل، أو أنها غير مرتبطة بحسابك.",
+ "All cases":"كل الحالات",
+ "Submitted":"أُرسلت",
+ "In planning":"قيد التخطيط",
+ "Ready for review":"جاهزة للمراجعة",
+ "Revision requested":"طُلب تعديل",
+ "Approved / in production":"معتمدة / قيد التصنيع",
+ "Delivered":"تم التسليم",
+ "Search cases":"البحث في الحالات",
+ "Case ID":"رقم الحالة",
+ "Patient":"المريض",
+ "Clinic / branch":"العيادة / الفرع",
+ "Type":"النوع",
+ "Status":"الوضع",
+ "Last update":"آخر تحديث",
+ "Assignee":"المسؤول",
+ "Unassigned":"غير مُسندة",
+ "records incomplete":"السجلات غير مكتملة",
+ "No cases match.":"لا توجد حالات مطابقة.",
+ "Records checking":"فحص السجلات",
+ "Treatment planning":"تخطيط العلاج",
+ "3D setup ready":"التصميم ثلاثي الأبعاد جاهز",
+ "Doctor review":"مراجعة الطبيب",
+ "Approved":"معتمدة",
+ "Manufacturing":"التصنيع",
+ "Quality control":"مراقبة الجودة",
+ "Dispatched":"تم الشحن",
+ "On hold":"معلّقة",
+ "New case":"حالة جديدة",
+ "Refinement":"تعديل تكميلي",
+ "Mid-course adjustment":"تعديل أثناء العلاج",
+ "Retainer":"مثبّت نهائي (Retainer)",
+ "← Home":"→ الرئيسية",
+ "← All cases":"→ كل الحالات",
+ "This case is on hold":"هذه الحالة معلّقة",
+ "You asked for changes to this version and Alignora is updating it. You can still approve it as it is.":"طلبت تعديلات على هذه النسخة وتعمل Alignora على تحديثها. ما زال بإمكانك اعتمادها كما هي.",
+ "Review the 3D setup and the treatment report below. Then approve the setup for manufacturing, or ask for changes.":"راجع التصميم ثلاثي الأبعاد وتقرير العلاج بالأسفل. ثم اعتمد التصميم للتصنيع، أو اطلب تعديلات.",
+ "View the patient scans in 3D":"عرض مسح المريض ثلاثي الأبعاد",
+ "Package:":"الباقة:",
+ "Approve for manufacturing":"اعتماد للتصنيع",
+ "Request a revision instead":"أو اطلب تعديلًا",
+ "Revision reason":"سبب التعديل",
+ "Tooth movement":"حركة الأسنان",
+ "Attachment":"نقطة تثبيت (Attachment)",
+ "Occlusion":"الإطباق",
+ "Midline":"خط المنتصف",
+ "Instructions":"التعليمات",
+ "(required: what should be changed)":"(مطلوب: ما الذي يجب تغييره)",
+ "Request revision":"طلب تعديل",
+ "Clinic / address":"العيادة / العنوان",
+ "Not provided":"غير مذكور",
+ "Name or reference":"الاسم أو الرمز",
+ "Treatment goals and preferences":"أهداف العلاج والتفضيلات",
+ "Goals / instructions":"الأهداف / التعليمات",
+ "Special requests":"طلبات خاصة",
+ "Doctor’s standing preferences":"تفضيلات الطبيب الدائمة",
+ "Special requests / lab notes":"طلبات خاصة / ملاحظات المعمل",
+ "Case selection help":"المساعدة في اختيار الحالة",
+ "Requested":"مطلوبة",
+ "Case selection answer":"الرد على اختيار الحالة",
+ "None":"لا يوجد",
+ "Case version & progress":"نسخة الحالة وسير العمل",
+ "No setup released yet":"لم يصدر تصميم بعد",
+ "Version history":"سجل النسخ",
+ "Case submitted":"أُرسلت الحالة",
+ "Records added":"أُضيفت سجلات",
+ "Record archived":"أُرشف سجل",
+ "Record restored":"استُعيد سجل",
+ "Removal requested":"طُلب حذف سجل",
+ "Record deleted":"حُذف سجل",
+ "Hold lifted":"رُفع التعليق",
+ "No versions yet.":"لا توجد نسخ بعد.",
+ "Case type and linked cases":"نوع الحالة والحالات المرتبطة",
+ "Type:":"النوع:",
+ "Parent case:":"الحالة الأصلية:",
+ "No linked cases.":"لا توجد حالات مرتبطة.",
+ "Treatment plan":"خطة العلاج",
+ "Nothing to view in 3D yet.":"لا يوجد ما يُعرض ثلاثي الأبعاد بعد.",
+ "The 3D viewer opens on its own page and prepares all steps there.":"يفتح العارض ثلاثي الأبعاد في صفحة مستقلة ويجهّز كل المراحل هناك.",
+ "Download plan report (PDF)":"تنزيل تقرير الخطة (PDF)",
+ "The treatment plan will appear here when Alignora publishes it.":"ستظهر خطة العلاج هنا عندما تنشرها Alignora.",
+ "Treatment report":"تقرير العلاج",
+ "Messages":"الرسائل",
+ "No messages yet.":"لا توجد رسائل بعد.",
+ "Write a message":"اكتب رسالة",
+ "Records missing:":"سجلات ناقصة:",
+ "No files":"لا توجد ملفات",
+ "open the CBCT":"فتح أشعة CBCT",
+ "(opens outside Alignora)":"(يفتح خارج موقع Alignora)",
+ "Request removal":"طلب حذف",
+ "Archive":"أرشفة",
+ "Why should Alignora remove it?":"لماذا تريد من Alignora حذفه؟",
+ "Reason, e.g. replaced by a rescan":"السبب، مثل: استُبدل بمسح جديد",
+ "Reason":"السبب",
+ "Send request":"إرسال الطلب",
+ "Cancel":"إلغاء",
+ "Restore":"استعادة",
+ "Add records":"إضافة سجلات",
+ "Record type":"نوع السجل",
+ "Note (optional)":"ملاحظة (اختياري)",
+ "e.g. New lower occlusal photo as requested":"مثل: صورة إطباقية سفلية جديدة كما طُلب",
+ "Add to this case":"إضافة إلى هذه الحالة",
+ "Choose the record type and at least one file.":"اختر نوع السجل وملفًا واحدًا على الأقل.",
+ "Files are being uploaded, please wait.":"جارٍ رفع الملفات، من فضلك انتظر.",
+ "Full case form":"نموذج الحالة كاملًا",
+ "Write your message first.":"اكتب رسالتك أولًا.",
+ "This case is on hold.":"هذه الحالة معلّقة.",
+ "There is no setup waiting for your decision on this case.":"لا يوجد تصميم ينتظر قرارك في هذه الحالة.",
+ "Please tick “I reviewed the 3D setup” first.":"من فضلك ضع علامة على «راجعت التصميم ثلاثي الأبعاد» أولًا.",
+ "Please write what should be changed, so the planner knows what to do.":"من فضلك اكتب ما يجب تغييره، ليعرف المخطِّط المطلوب.",
+ "That file has changed. Please try again.":"تغيّر هذا الملف. من فضلك حاول مرة أخرى.",
+ "Please write a reason.":"من فضلك اكتب السبب.",
+ "Dr Sample Doctor":"د. طبيب تجريبي",
+ "Sample Dental Clinic, Cairo":"عيادة أسنان تجريبية، القاهرة",
+ "Sample Patient":"مريض تجريبي",
+ "Crowded lower front teeth and a rotated upper lateral incisor.":"تزاحم في الأسنان الأمامية السفلية ودوران في القاطع الجانبي العلوي.",
+ "Align both arches, keep the molar relation and improve the overjet.":"تسوية الفكين، مع الحفاظ على علاقة الأرحاء وتحسين البروز الأفقي.",
+ "Veneers on 11 and 21: please avoid attachments there.":"فينير على 11 و21: من فضلكم تجنبوا نقاط التثبيت عليهما.",
+ "Sample plan: 9 aligners per arch, changed every 10 days.":"خطة تجريبية: 9 مصففات لكل فك، تُبدَّل كل 10 أيام.",
+ "Your records are complete. Planning has started.":"سجلاتك مكتملة. بدأ التخطيط.",
+ "The 3D setup (9 aligners per arch) is ready for your review.":"التصميم ثلاثي الأبعاد (9 مصففات لكل فك) جاهز لمراجعتك.",
+ "Alignora has put this case on hold for a quality check. Nothing is manufactured until the hold is lifted. We will write to you here.":"علّقت Alignora هذه الحالة لمراجعة الجودة. لا يُصنَّع شيء حتى يُرفع التعليق. سنكتب لك هنا.",
+ "The hold on this case is lifted. Work continues from where it stopped.":"رُفع التعليق عن هذه الحالة. يستمر العمل من حيث توقف.",
+ "Open this page while signed in to the account Alignora invited. New clinic?":"افتح هذه الصفحة وأنت مسجّل الدخول بالحساب الذي دعته Alignora. عيادة جديدة؟",
+ "Profile":"الملف الشخصي",
+ "Profile photo":"الصورة الشخصية",
+ "JPG or PNG, up to 20 MB":"JPG أو PNG، حتى 20 ميجابايت",
+ "Save photo":"حفظ الصورة",
+ "Use my account photo":"استخدام صورة حسابي",
+ "Appearance":"المظهر",
+ "Match my device":"مثل إعداد جهازي",
+ "Light":"فاتح",
+ "Dark":"داكن",
+ "Contact details":"بيانات التواصل",
+ "Shown on your cases. A new email or phone number is confirmed by Alignora (we contact you on the current one) before it replaces the current one.":"تظهر على حالاتك. أي بريد إلكتروني أو رقم هاتف جديد تؤكده Alignora أولًا (نتواصل معك على الحالي) قبل أن يحل محل الحالي.",
+ "Waiting for Alignora to confirm:":"في انتظار تأكيد Alignora:",
+ "Save contact details":"حفظ بيانات التواصل",
+ "Branches":"الفروع",
+ "Clinics you work from. You pick the branch when you submit a case.":"العيادات التي تعمل منها. تختار الفرع عند إرسال الحالة.",
+ "Branch name":"اسم الفرع",
+ "Address":"العنوان",
+ "Remove":"إزالة",
+ "No branches yet.":"لا توجد فروع بعد.",
+ "Add a branch":"إضافة فرع",
+ "Save branches":"حفظ الفروع",
+ "Choose a branch":"اختر فرعًا",
+ "Treatment and protocol preferences":"تفضيلات العلاج والبروتوكول",
+ "Your standing preferences. They appear under Special requests on every case you submit.":"تفضيلاتك الدائمة. تظهر ضمن «طلبات خاصة» في كل حالة ترسلها.",
+ "e.g. Maximum IPR 0.3 mm per contact; no attachments on lower incisors; change aligners every 10 days; Aligner No. 0 always":"مثل: أقصى IPR 0.3 مم لكل نقطة تماس؛ بلا نقاط تثبيت على القواطع السفلية؛ تبديل المصففات كل 10 أيام؛ المصفف رقم 0 دائمًا",
+ "Save preferences":"حفظ التفضيلات",
+ "Sign-in and password":"تسجيل الدخول وكلمة المرور",
+ "Choose a photo first.":"اختر صورة أولًا.",
+ "Photo saved.":"تم حفظ الصورة.",
+ "Using your account photo.":"تُستخدم الآن صورة حسابك.",
+ "Check the email address.":"راجع عنوان البريد الإلكتروني.",
+ "Saved. Alignora will confirm the new contact details.":"تم الحفظ. ستؤكد Alignora بيانات التواصل الجديدة.",
+ "Saved.":"تم الحفظ.",
+ "Branch removed.":"أُزيل الفرع.",
+ "Branches saved.":"تم حفظ الفروع.",
+ "Preferences saved. They will appear on your next cases.":"تم حفظ التفضيلات. ستظهر في حالاتك القادمة.",
+ "Uploads are not available for your account.":"رفع الملفات غير متاح لحسابك."
 };
-const ARX=[[/^Example: (.+)$/,m=>'مثال: '+(AR[m[1]]||m[1])]];
+const ARD={
+ // the sign-in box of the real website (source/backend_supabase.js)
+ "Sign in":"تسجيل الدخول",
+ "Sign out":"تسجيل الخروج",
+ "Sign in to Alignora":"تسجيل الدخول إلى Alignora",
+ "Enter the email address Alignora invited. We email you a code (digits only); type it here to sign in. There is no password.":"اكتب البريد الإلكتروني الذي دعته Alignora. نرسل إليك رمزًا (أرقام فقط)؛ اكتبه هنا لتسجيل الدخول. لا توجد كلمة مرور.",
+ "Email address":"البريد الإلكتروني",
+ "Email me the code":"أرسل لي الرمز",
+ "We sent a code to that address. It works for 10 minutes. It can take a minute; check the junk folder too. Type the code below.":"أرسلنا رمزًا إلى هذا العنوان. يصلح لمدة 10 دقائق. قد يستغرق وصوله دقيقة؛ راجع مجلد الرسائل غير المرغوب فيها أيضًا. اكتب الرمز بالأسفل.",
+ "Code from the email":"الرمز الذي وصلك بالبريد",
+ "That code is not right or has expired. Check it, or ask for a new code.":"هذا الرمز غير صحيح أو انتهت صلاحيته. راجعه، أو اطلب رمزًا جديدًا.",
+ "This address has no Alignora account. Ask Alignora for access first (Request access).":"لا يوجد حساب في Alignora بهذا العنوان. اطلب حسابًا من Alignora أولًا (طلب حساب).",
+ "The link could not be sent. Wait a minute and try again.":"تعذر إرسال الرمز. انتظر دقيقة ثم حاول مرة أخرى.",
+ "Upper shift (mm)":"الانحراف العلوي (مم)",
+ "Lower shift (mm)":"الانحراف السفلي (مم)",
+ "Do not move (upper)":"أسنان لا تُحرَّك (علوي)",
+ "Do not move (lower)":"أسنان لا تُحرَّك (سفلي)",
+ "Avoid attachments (upper)":"أسنان بلا نقاط تثبيت (علوي)",
+ "Avoid attachments (lower)":"أسنان بلا نقاط تثبيت (سفلي)",
+ "Extract before treatment (upper)":"أسنان تُخلع قبل العلاج (علوي)",
+ "Extract before treatment (lower)":"أسنان تُخلع قبل العلاج (سفلي)",
+ "Choose files":"اختر ملفات",
+ "Alignora is checking this case. Nothing is manufactured until the hold is lifted, and a message appears here when it is.":"تراجع Alignora هذه الحالة. لا يُصنَّع شيء حتى يُرفع التعليق، وستظهر رسالة هنا عند رفعه.",
+ "Follow-up case:":"حالة متابعة:",
+ "Related case:":"حالة مرتبطة:",
+ "Files are added to this case; Alignora gets a message. Up to about 20 MB per file.":"تُضاف الملفات إلى هذه الحالة وتصل رسالة إلى Alignora. حتى 20 ميجابايت تقريبًا لكل ملف."
+};
+// ART: the Arabic for a piece of a larger text (a status, a record name, a reason), or the piece itself when it has none.
+const ART=s=>{if(AR[s]!=null)return AR[s];if(ARD[s]!=null)return ARD[s];for(const[re,f]of ARX){const m=re.exec(s);if(m)return f(m)}return s};
+// ARPK: the package line, e.g. "Lite, EGP 11,000 (9 aligners in the larger arch)". Package names stay in Latin letters.
+const ARPK=s=>{const m=/^(Lite|Core|Complete|Quoted per case)(?:, EGP ([\d,]+))? \((\d+) aligners(, single arch| in the larger arch)\)$/.exec(s);return m?(m[1]==='Quoted per case'?'تُسعَّر حسب الحالة':m[1])+(m[2]?'، '+m[2]+' جنيه':'')+' ('+m[3]+(+m[3]>=3&&+m[3]<=10?' مصففات':' مصففًا')+(m[4]===', single arch'?'، فك واحد':' في الفك الأكبر')+')':s};
+const ARX=[[/^Example: (.+)$/,m=>'مثال: '+ART(m[1])],
+ [/^(Do not move|Avoid attachments|Extract before treatment) ([UL]) (\d+)$/,m=>ART(m[1])+' ('+(m[2]==='U'?'علوي':'سفلي')+') '+m[3]],
+ [/^(.+): (please tick this box|please choose one|please fill this in|enter a full link starting with https:\/\/|check the format)$/,m=>ART(m[1])+': '+ART(m[2])],
+ [/^Views: (.+?)( · (\d+) attached)?\. (.+)$/,m=>'اللقطات: '+m[1].split(', ').map(v=>{const o=/ \(optional\)$/.test(v);return ART(v.replace(/ \(optional\)$/,''))+(o?' (اختيارية)':'')}).join('، ')+(m[3]?' · المرفق: '+m[3]:'')+'. '+ART(m[4])],
+ [/^Remove (.+)$/,m=>'إزالة '+m[1]],
+ [/^Check this file: it has the same name and size as the (.+)\.$/,m=>'راجع هذا الملف: له نفس اسم وحجم ملف «'+ART(m[1])+'».'],
+ [/^Not added: (.+)$/,m=>'لم يُضف: '+ART(m[1])],
+ [/^(.+\.\w{1,6}) is empty\.$/,m=>m[1]+': الملف فارغ.'],
+ [/^(.+\.\w{1,6}) is not an STL file\.$/,m=>m[1]+': ليس ملف STL.'],
+ [/^(.+\.\w{1,6}) is larger than 64 MB\. Export it again with a lower resolution\.$/,m=>m[1]+': أكبر من 64 ميجابايت. صدّره مرة أخرى بدقة أقل.'],
+ [/^(.+\.\w{1,6}) is not a valid STL file \(damaged or incomplete export\)\.$/,m=>m[1]+': ليس ملف STL سليمًا (تالف أو لم يكتمل تصديره).'],
+ [/^(.+\.\w{1,6}) is not an image\.$/,m=>m[1]+': ليس صورة.'],
+ [/^(.+\.\w{1,6}) is larger than (\d+) MB\.$/,m=>m[1]+': أكبر من '+m[2]+' ميجابايت.'],
+ [/^(.+\.\w{1,6}) is already attached\.$/,m=>m[1]+': مرفق بالفعل.'],
+ [/^(.+\.\w{1,6}) is already in this case\.$/,m=>m[1]+': موجود بالفعل في هذه الحالة.'],
+ [/^CBCT link: (added|not added \(optional\))$/,m=>'رابط CBCT: '+(m[1]==='added'?'تمت إضافته':'لم يُضف (اختياري)')],
+ [/^(.+): not attached( \(optional\))?$/,m=>ART(m[1])+': غير مرفق'+(m[2]?' (اختياري)':'')],
+ [/^(.+): (\d+) attached, (\d+) views required$/,m=>ART(m[1])+': المرفق '+m[2]+'، والمطلوب '+m[3]+' لقطات'],
+ [/^(.+): (\d+) files?$/,m=>ART(m[1])+': '+m[2]+(m[2]==='1'?' ملف':' ملفات')],
+ [/^(Records|Uploading): (\d+) of (\d+) uploaded$/,m=>(m[1]==='Records'?'السجلات':'جارٍ الرفع')+': تم رفع '+m[2]+' من '+m[3]],
+ [/^Case (\S+) received\. You can follow it here and in My cases\.$/,m=>'تم استلام الحالة '+m[1]+'. يمكنك متابعتها هنا وفي «حالاتي».'],
+ [/^(\d+) files? did not upload \((.*)\)\. Press the button again to retry; files already uploaded are kept\.$/,m=>'لم يُرفع '+m[1]+(m[1]==='1'?' ملف':' ملفات')+' ('+m[2]+'). اضغط الزر مرة أخرى لإعادة المحاولة؛ الملفات التي رُفعت محفوظة.'],
+ [/^You can also submit the case now without (that file|those (\d+) files) and send (?:it|them) later: with Add records on the case page, or as a link \(Google Drive or similar\) in Messages\.$/,m=>'يمكنك أيضًا إرسال الحالة الآن بدون '+(m[2]?'هذه الملفات ('+m[2]+')':'هذا الملف')+' وإرسالها لاحقًا: من «إضافة سجلات» في صفحة الحالة، أو كرابط (Google Drive أو ما يشبهه) في الرسائل.'],
+ [/^Submit without (that file|those (\d+) files)$/,m=>'إرسال بدون '+(m[2]?'هذه الملفات ('+m[2]+')':'هذا الملف')],
+ [/^Search by case ID, (patient or branch|doctor or patient)$/,m=>'ابحث برقم الحالة أو '+(m[1]==='patient or branch'?'المريض أو الفرع':'الطبيب أو المريض')],
+ [/^· ([^·]+) · ([^·]+)$/,m=>'· '+ART(m[1])+' · '+ART(m[2])],
+ [/^(.+?) · Submitted (.+?)( · Setup v(\S+))?$/,m=>ART(m[1])+' · أُرسلت '+m[2]+(m[4]?' · التصميم v'+m[4]:'')],
+ [/^Your decision on setup version (\S+)$/,m=>'قرارك بشأن النسخة '+m[1]+' من التصميم'],
+ [/^Open the 3D viewer \(setup v(\S+)\)$/,m=>'فتح العارض ثلاثي الأبعاد (التصميم v'+m[1]+')'],
+ [/^I reviewed the 3D setup \(version (\S+)\)$/,m=>'راجعت التصميم ثلاثي الأبعاد (النسخة '+m[1]+')'],
+ [/^You approved setup version (\S+)$/,m=>'اعتمدت النسخة '+m[1]+' من التصميم'],
+ [/^((?:Lite|Core|Complete|Quoted per case)[^.]*\))$/,m=>ARPK(m[1])],
+ [/^((?:Lite|Core|Complete|Quoted per case)[^.]*\))\. Your EGP 500 down payment is deducted; the rest is paid at delivery\.$/,m=>ARPK(m[1])+'. يُخصم المقدَّم البالغ 500 جنيه، ويُدفع الباقي عند التسليم.'],
+ [/^Approved (.+?)\.(?: Package: (.+?)\.)? Alignora manufactures from this version; you can follow each step under Case version & progress\.$/,m=>'تم الاعتماد: '+m[1]+'.'+(m[2]?' الباقة: '+ARPK(m[2])+'.':'')+' تصنّع Alignora من هذه النسخة، ويمكنك متابعة كل خطوة في قسم «نسخة الحالة وسير العمل».'],
+ [/^(\d{4}-\d\d-\d\d) \((\d+) years\)$/,m=>m[1]+' ('+m[2]+' سنة)'],
+ [/^(Centered|Shifted right|Shifted left) ([\d.]+) mm$/,m=>ART(m[1])+' '+m[2]+' مم'],
+ [/^Current setup: version (\S+), released (.+)$/,m=>'التصميم الحالي: النسخة '+m[1]+'، صدرت في '+m[2]],
+ [/^Setup version (\S+) released$/,m=>'صدرت النسخة '+m[1]+' من التصميم'],
+ [/^Revision requested on version (\S+)$/,m=>'طُلب تعديل على النسخة '+m[1]],
+ [/^Version (\S+) approved for manufacturing$/,m=>'اعتُمدت النسخة '+m[1]+' للتصنيع'],
+ [/^Reason: (.*?)(?:\. Note: ([\s\S]*))?$/,m=>'السبب: '+ART(m[1])+(m[2]?'. ملاحظة: '+m[2]:'')],
+ [/^(.+) · by (Alignora|the doctor)$/,m=>m[1]+' · بواسطة '+(m[2]==='Alignora'?'Alignora':'الطبيب')],
+ [/^(Alignora|Doctor) · (.+)$/,m=>(m[1]==='Doctor'?'الطبيب':'Alignora')+' · '+m[2]],
+ [/^Parent case: (.+)$/,m=>'الحالة الأصلية: '+m[1]],
+ [/^(· )?Published (.+)\.$/,m=>(m[1]||'')+'نُشرت في '+m[2]+'.'],
+ [/^(.+)\. Please add them below with Add records; planning may wait until they arrive\.$/,m=>m[1].split(', ').map(ART).join('، ')+'. من فضلك أضفها من «إضافة سجلات» بالأسفل؛ قد ينتظر التخطيط حتى تصل.'],
+ [/^Archived records \((\d+)\)$/,m=>'السجلات المؤرشفة ('+m[1]+')'],
+ [/^archived (.+?) by (.+?)( · .*)?$/,m=>'أُرشف في '+m[1]+' بواسطة '+m[2]+(m[3]||'')],
+ [/^(.+)\. A new upper, lower or bite scan replaces the current one, which moves to Archived records\.$/,m=>ART(m[1])+'. المسح الجديد للفك العلوي أو السفلي أو العضّة يحل محل الحالي، وينتقل الحالي إلى السجلات المؤرشفة.'],
+ [/^(.+): not accepted for (.+?) \((.+)\)\.$/,m=>m[1]+': غير مقبول في «'+ART(m[2])+'» ('+ART(m[3])+').'],
+ [/^(.+) takes one file\. Choose only the new scan\.$/,m=>'«'+ART(m[1])+'» يقبل ملفًا واحدًا. اختر المسح الجديد فقط.'],
+ [/^Could not (add|save): (.*)$/,m=>(m[1]==='add'?'تعذرت الإضافة: ':'تعذر الحفظ: ')+m[2]],
+ [/^Records added to (\S+)\.$/,m=>'أُضيفت السجلات إلى '+m[1]+'.'],
+ [/^You sign in with a code that Alignora emails to you(?: at (\S+))?\. There is no password\. To change the sign-in address, write to Alignora\.$/,m=>'تسجّل الدخول برمز ترسله Alignora إلى بريدك الإلكتروني'+(m[1]?' ('+m[1]+')':'')+'. لا توجد كلمة مرور. لتغيير عنوان تسجيل الدخول، راسل Alignora.']];
 
 const I18N=(()=>{const ATT=['placeholder','aria-label','title','alt'],TN=new WeakMap(),AN=new WeakMap(),norm=s=>s.replace(/\s+/g,' ').trim();let lang='en',mo=null,tm=0;
- const tr=s=>{const k=norm(s);if(!k)return null;if(AR[k]!=null)return AR[k];for(const[re,f]of ARX){const m=re.exec(k);if(m)return f(m)}return null};
+ const tr=s=>{const k=norm(s);if(!k)return null;if(AR[k]!=null)return AR[k];if(ARD[k]!=null)return ARD[k];for(const[re,f]of ARX){const m=re.exec(k);if(m)return f(m)}return null};
  function node(n){let r=TN.get(n);if(!r){if(lang==='en')return;r={src:n.nodeValue,out:n.nodeValue};TN.set(n,r)}
   if(n.nodeValue!==r.out)r.src=n.nodeValue;
   // an option without a value submits its text: pin the English text as the value before the text changes
