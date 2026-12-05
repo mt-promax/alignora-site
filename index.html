@@ -1842,10 +1842,12 @@ function recMiss(c,S){const m=caseMiss(c);return m.length?`<div class="note" rol
 let ME=null,DOC=null,DOCS={}; // ME: claude.ai profile; DOC: this doctor's doctors/{uid}; DOCS: all doctor records (staff)
 const isAdm=()=>OWN||((me()||{}).role==='Admin'); // the admin is the artifact owner until the owner names one
 const roleName=()=>ROLE==='staff'?((me()||{}).role||'Alignora staff'):ROLE==='doctor'?'Doctor':'Guest';
-const myPhoto=()=>{const ph=ROLE==='staff'?(me()||{}).photo:(DOC||{}).photo;return ph?'/_blob/'+ph:(ME&&ME.avatarUrl)||''};
+// AVA: a plain person icon, shown when the person has not uploaded a photo (and for a visitor).
+const AVA="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23dfe5ea'/%3E%3Ccircle cx='20' cy='15.5' r='7' fill='%238a97a3'/%3E%3Cpath d='M6 40c0-8.5 6.3-14 14-14s14 5.5 14 14z' fill='%238a97a3'/%3E%3C/svg%3E";
+const myPhoto=()=>{const ph=ROLE==='staff'?(me()||{}).photo:(DOC||{}).photo;return ph?'/_blob/'+ph:(ME&&ME.avatarUrl)||AVA};
 // badge: the runtime grants only the profile scope here, so a doctor's email comes from their saved contact details.
 function badge(){const a=document.getElementById('acct');if(!a)return;const i=document.getElementById('acimg'),n=document.getElementById('acnm'),r=document.getElementById('acrl');
- if(ROLE==='guest'){n.textContent='Guest';r.textContent='Not signed in';i.removeAttribute('src');a.href='#register';a.title='Request doctor access';return}
+ if(ROLE==='guest'){n.textContent='Guest';r.textContent='Not signed in';i.src=AVA;a.href='#register';a.title='Request doctor access';return}
  a.href='#account';a.title='Account settings';n.textContent=(ROLE==='staff'?(me()||{}).name:(DOC||{}).name)||(ME&&ME.email)||(DOC&&DOC.email)||(ME&&ME.name)||'Signed in';r.textContent=roleName();const p=myPhoto();if(p)i.src=p;else i.removeAttribute('src')}
 const themeGet=()=>{try{return localStorage.getItem('al-theme')||'system'}catch(e){return'system'}};
 function themeSet(t){try{localStorage.setItem('al-theme',t)}catch(e){}if(t==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t}
