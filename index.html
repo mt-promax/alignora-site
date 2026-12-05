@@ -1006,6 +1006,8 @@ body[data-role="guest"].mcta #fbw #fbp{bottom:142px}
 @media(prefers-reduced-motion:reduce){#thb .tk::before,#thb .st,#thb .cl,#thb .kn,#thb .kn::before{transition:none!important}}
 /* Sign in is the main action of the header for a visitor: filled, at the end of the row (the connection layer adds the button) */
 .hb #sbtn:not(.ghost){padding-inline:20px;font-weight:700;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--teal) 80%,transparent)}
+/* narrow phones (360 px): the switch is a little smaller and the buttons a little tighter, so the row stays beside the logo */
+@media(max-width:400px){.hb #thb{width:48px}#thb .tk{zoom:.8}.hb #sbtn:not(.ghost){padding-inline:12px}.hb #langb{padding-inline:8px}}
 @media(max-width:560px){body:not([data-role="guest"]) .hb #thb{display:none!important}}
 @media print{#thb{display:none!important}}
 /* even gaps on the home page: heading to text 20px, text to content 44px (32px on phones) */
