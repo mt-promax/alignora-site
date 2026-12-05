@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-l9RQHCY0PBY2HjB6ehLdRrFJlpUTz6bE46kPQGOWmqs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-W6ctJbzK/N4DNbQXMe2vfwZZw0kCdIw91Bt4goZ91Ow='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -771,6 +771,59 @@ header,nav,.skip,#fbb,#fbd,#toast,.toast,footer .soc,.cta-strip,.cta-band,.ibar,
 a[href]::after{content:none!important}
 a{color:#000!important;text-decoration:none!important}
 }
+
+/* round 8: case wizard cards, upload slots, required marks; My cases list */
+#cf .fs{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 16px;scroll-margin-top:96px}
+#cf .fs legend{display:flex;align-items:center;gap:10px;font:600 18px 'Bricolage Grotesque','IBM Plex Sans Arabic',sans-serif;padding:0 8px}
+#cf .fs legend[data-sn]::before{content:attr(data-sn);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--teal-d);color:#fff;font:600 13px 'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
+.rqn{margin:0 0 14px;font-size:14px}
+#cf label:has(>.rq){display:block}#cf label:has(>.rq)>input,#cf label:has(>.rq)>select,#cf label:has(>.rq)>textarea{display:block;margin-top:6px}#cf label:has(>.rq)>.ferr{margin-top:6px}
+.rq{color:var(--errc,#B3261E);font-weight:700;margin-inline-start:2px}
+#cf .steps li.now{color:var(--ink)}
+#cf .steps li:not(.now):not(.done){color:var(--muted)}
+#cf .slot{border:1.5px dashed var(--line);border-radius:12px;min-height:96px;padding:16px 18px;transition:border-color .15s,background-color .15s}
+#cf .slot:hover,#cf .slot:focus-within{border-color:var(--teal-text);background:color-mix(in srgb,var(--teal) 8%,var(--surface))}
+#cf .slot.has{border-style:solid;border-color:var(--teal)}
+#cf .slot .upi{display:inline-block;vertical-align:-5px;margin-inline-end:8px;color:var(--teal-text)}
+#cf .slot .fi .okc{flex:none;color:var(--teal-text)}
+@media(max-width:700px){#cf .fs{padding:16px}#cf .wn{flex-wrap:wrap}#cf #sub,#cf #nxt{flex:1 1 100%}#cf .wn .btn{min-height:48px}}
+#cf #sub,#cf #nxt{min-height:48px}
+#sub.busy{pointer-events:none;opacity:.85}#sub.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:8px;vertical-align:-2px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:r8spin .8s linear infinite}
+@keyframes r8spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#sub.busy::before{animation:none}#cf .slot{transition:none}}
+.cnt{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.ct{min-height:40px;text-align:center;justify-items:center;padding:10px 12px}
+.ct b{font:600 20px 'Bricolage Grotesque','IBM Plex Sans Arabic',sans-serif}
+.ct[aria-pressed="true"]{border-color:var(--teal-text);background:color-mix(in srgb,var(--teal) 12%,var(--surface));box-shadow:none}
+.lqw{position:relative;max-width:420px;margin:16px 0}
+.lqw input{padding-inline-start:40px;padding-inline-end:44px}
+.lqw .lqi{position:absolute;inset-inline-start:14px;top:50%;margin-top:-9px;color:var(--muted);pointer-events:none}
+.lqx{position:absolute;inset-inline-end:2px;top:50%;margin-top:-20px;width:40px;height:40px;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;border-radius:10px}
+.lqx:hover{color:var(--ink)}.lqx[hidden]{display:none}
+.ctab td{height:48px}
+.ctab tbody tr{position:relative}
+.ctab tbody tr:hover td{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.ctab td.cid a::after{content:"";position:absolute;inset:0}
+.ctab .ml{display:none}
+.cemp td{text-align:center;padding:28px 12px}.cemp p{margin:0 0 8px;color:var(--muted)}.cemp .lnk{margin:0;min-height:40px}
+.cempty{display:grid;justify-items:center;gap:12px;text-align:center;padding:40px 16px;color:var(--muted)}.cempty p{margin:0}.cempty svg{color:var(--teal-text)}
+@media(min-width:900px){#app .tbw{overflow:visible}#app .ctab th{position:sticky;top:72px;z-index:2}}
+@media(max-width:699px){
+ #app .tbw{border:0;background:none;overflow:visible}
+ #app .ctab{min-width:0;display:block}#app .ctab thead{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+ #app .ctab tbody{display:grid;gap:10px}
+ #app .ctab tbody tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+ #app .ctab td{display:block;border:0;padding:0;height:auto;background:none!important}
+ #app .ctab td.cid{grid-column:1;grid-row:1;font-size:16px}#app .ctab td.cst{grid-column:2;grid-row:1;justify-self:end}
+ #app .ctab td[data-label="Patient"],#app .ctab td[data-label="Doctor"]{grid-column:1/-1}
+ #app .ctab td[data-label="Clinic / branch"],#app .ctab td[data-label="Type"],#app .ctab td[data-label="Assignee"]{grid-column:1/-1;color:var(--muted);font-size:13px}
+ #app .ctab td.cdt{grid-column:1/-1;color:var(--muted);font-size:13px}#app .ctab .ml{display:inline}
+ #app .ctab .cemp,#app .ctab tr.cemp td{display:block}
+}
+@media(prefers-reduced-motion:no-preference){.skl i{animation:r8shim 1.4s ease-in-out infinite}}
+.skl{display:grid;gap:10px;margin-top:16px}.skl i{display:block;height:48px;border-radius:12px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--surface)),var(--line));background-size:200% 100%}
+@keyframes r8shim{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media print{.cp .dec .chk,.cp .dec .ferr{display:none!important}}
 </style>
 </head>
 <body data-role="guest">
@@ -940,6 +993,7 @@ a{color:#000!important;text-decoration:none!important}
   <h2>Submit a case</h2>
   <p class="sub">Go through the steps and upload your records. Your case is private: only you and Alignora staff can open it. You need to be signed in with an invited doctor account.</p>
   <form id="cf" style="margin-top:40px" novalidate>
+    <p class="hint rqn">Fields marked * are required.</p>
     <ol class="steps" id="steps"></ol>
     <fieldset class="fs"><legend>Doctor information</legend><div class="g">
       <label>Doctor's name<input name="dn" required autocomplete="name" autocapitalize="words" maxlength="120" dir="auto"></label>
@@ -1096,7 +1150,7 @@ const missing=()=>WS.filter(s=>s.r&&!F[s.k].length).map(s=>s.l),
  short=()=>WS.filter(s=>s.rv&&F[s.k].length&&F[s.k].length<need(s)).map(s=>`${s.l}: ${F[s.k].length} attached, ${need(s)} views required`);
 // The same file in two scan places (same name and size) is usually a slip. The doctor is warned and may keep it.
 const twin=s=>{const o=s.x&&F[s.k][0],t=o&&WS.find(q=>q.x&&q.k!==s.k&&F[q.k][0]&&F[q.k][0].f.name===o.f.name&&F[q.k][0].f.size===o.f.size);return t?`Check this file: it has the same name and size as the ${E(t.l)}.`:''};
-function slots(){document.getElementById('slots').innerHTML=WS.map(s=>`<div class="slot${F[s.k].length?' has':''}"><div><b>${s.l}</b><span class="${s.r?'req">Required':'opt">Optional'}</span><small>${s.rv?`Views: ${RV[s.rv].v.map(v=>v.n+(v.o?' (optional)':'')).join(', ')}${F[s.k].length?` · ${F[s.k].length} attached`:''}. `:''}${s.h}</small>${s.rv||s.ex?`<details class="exd"><summary>See examples</summary>${exTiles(s.rv||s.ex)}</details>`:''}</div><label class="up">${F[s.k].length&&!s.m?'Replace':'Choose file'+(s.m?'s':'')}<input type="file" accept="${s.a}" ${s.m?'multiple':''} data-s="${s.k}" hidden></label><div class="fl">${F[s.k].map((o,n)=>`<div class="fi">${o.u?`<img src="${o.u}" alt="">`:''}<span>${E(o.f.name)} <small style="display:inline">${(o.f.size/1048576).toFixed(1)} MB</small></span><button type="button" data-r="${s.k}:${n}" aria-label="Remove ${E(o.f.name)}">✕</button></div>`).join('')}</div><p class="err" id="e_${s.k}" aria-live="polite">${twin(s)}</p></div>`).join('')}
+function slots(){document.getElementById('slots').innerHTML=WS.map(s=>`<div class="slot${F[s.k].length?' has':''}"><div><b><svg class="upi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>${s.l}</b><span class="${s.r?'req">Required':'opt">Optional'}</span><small>${s.rv?`Views: ${RV[s.rv].v.map(v=>v.n+(v.o?' (optional)':'')).join(', ')}${F[s.k].length?` · ${F[s.k].length} attached`:''}. `:''}${s.h}</small>${s.rv||s.ex?`<details class="exd"><summary>See examples</summary>${exTiles(s.rv||s.ex)}</details>`:''}</div><label class="up">${F[s.k].length&&!s.m?'Replace':'Choose file'+(s.m?'s':'')}<input type="file" accept="${s.a}" ${s.m?'multiple':''} data-s="${s.k}" hidden></label><div class="fl">${F[s.k].map((o,n)=>`<div class="fi"><svg class="okc" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${o.u?`<img src="${o.u}" alt="">`:''}<span>${E(o.f.name)} <small style="display:inline">${(o.f.size/1048576).toFixed(1)} MB</small></span><button type="button" data-r="${s.k}:${n}" aria-label="Remove ${E(o.f.name)}">✕</button></div>`).join('')}</div><p class="err" id="e_${s.k}" aria-live="polite">${twin(s)}</p></div>`).join('')}
 const sl=document.getElementById('slots');
 sl.addEventListener('change',async e=>{const t=e.target,s=SLOTS.find(x=>x.k===t.dataset.s);if(!s)return;const ok=[],bad=[];
 for(const f of[...t.files]){const m=await checkFile(f,kindOf(s));if(m)bad.push(m);else if(s.m&&dupOf(f,F[s.k].map(o=>o.f)))bad.push(`${f.name} is already attached.`);else ok.push({f,u:s.i?URL.createObjectURL(f):''})}
@@ -1104,8 +1158,10 @@ F[s.k]=s.m?F[s.k].concat(ok):(ok.length?ok.slice(0,1):F[s.k]);slots();
 if(bad.length)document.getElementById('e_'+s.k).textContent='Not added: '+bad.join(' ')});
 sl.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const[k,n]=b.dataset.r.split(':');F[k].splice(+n,1);slots()});
 const cf=document.getElementById('cf'),FS=[...cf.querySelectorAll('fieldset')],GR=[[0,1],[2,3],[4,5],[6],[7]],GN=['Doctor and patient','Diagnosis','Preferences','Records','Review'],bk=document.getElementById('bk'),nxt=document.getElementById('nxt'),sb=document.getElementById('sub'),wn=document.getElementById('warn');let ws=0;
+GR.forEach((g,gi)=>g.forEach(i=>{const lg=FS[i]&&FS[i].querySelector('legend');if(lg)lg.dataset.sn=gi+1}));
+cf.querySelectorAll('[required]').forEach(x=>{if(x.type==='radio'&&x.closest('.chks')){const h=x.closest('.chks').querySelector('span');if(h&&!h.nextElementSibling.classList.contains('rq'))h.insertAdjacentHTML('afterend','<span class="rq" aria-hidden="true">*</span>');return}if(x.type==='checkbox')return;const l=x.closest('label');if(!l||l.querySelector('.rq'))return;const q=document.createElement('span');q.className='rq';q.setAttribute('aria-hidden','true');q.textContent=' *';l.insertBefore(q,x)});
 function wiz(){FS.forEach((f,i)=>f.hidden=!GR[ws].includes(i));
-document.getElementById('steps').innerHTML=GN.map((n,i)=>`<li class="${i<ws?'done':i===ws?'now':''}"><span>${i<ws?'✓':i+1}</span>${n}</li>`).join('');
+document.getElementById('steps').innerHTML=GN.map((n,i)=>`<li class="${i<ws?'done':i===ws?'now':''}"${i===ws?' aria-current="step"':''}><span>${i<ws?'✓':i+1}</span>${n}</li>`).join('');
 bk.hidden=ws===0;nxt.hidden=ws===GR.length-1;sb.hidden=ws!==GR.length-1;wn.style.display='none';
 const mi=missing(),sh=short(),cb=(cf.elements||{}).cbl;
 document.getElementById('sumry').innerHTML=ws===4?`<p><b>Your records</b></p><ul>${WS.map(s=>`<li>${s.l}: ${F[s.k].length?F[s.k].length+' file'+(F[s.k].length>1?'s':''):'not attached'+(s.r?'':' (optional)')}</li>`).join('')}<li>CBCT link: ${cb&&cb.value?'added':'not added (optional)'}</li></ul>
@@ -1115,10 +1171,12 @@ ${mi.length||sh.length?`<div class="note" role="status"><b>Some records are miss
 const lbl=x=>{const g=x.type==='radio'&&x.closest('.chks'),h=g&&g.querySelector('span'),l=x.closest('label');return(h&&h.textContent.trim())||(l?[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim():'')||x.name||'This field'};
 function problem(list){wn.style.display='block';wn.innerHTML=`<b>There is a problem</b><ul>${list.map((p,i)=>`<li><a href="#" data-fx="${i}">${E(p.m)}</a></li>`).join('')}</ul>`;wn._fx=list.map(p=>p.el);wn.setAttribute('tabindex','-1');wn.focus();wn.scrollIntoView({block:'center'})}
 wn.addEventListener('click',e=>{const a=e.target.closest('[data-fx]');if(!a)return;e.preventDefault();const el=(wn._fx||[])[+a.dataset.fx];if(el){el.focus();el.scrollIntoView({block:'center'})}});
-cf.addEventListener('input',e=>{if(e.target.getAttribute('aria-invalid'))e.target.removeAttribute('aria-invalid')});
+cf.addEventListener('input',e=>{try{if(e.target.type==='radio'){const cq=e.target.closest('.chks'),q2=cq&&cq.querySelector(':scope>.ferr[data-w]');if(q2)q2.remove()}if(e.target.getAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby');const box=e.target.type==='radio'?e.target.closest('.chks'):e.target.closest('label'),q=box&&box.querySelector(':scope>.ferr[data-w]');if(q)q.remove()}}catch(_){}});
 // wchk: the wizard step check (staff code has its own chk(c)).
 function wchk(){const P=[];for(const i of GR[ws])for(const x of FS[i].querySelectorAll('input:not([type=file]),select,textarea'))if(!x.checkValidity()&&!P.some(p=>p.el.name&&p.el.name===x.name)){x.setAttribute('aria-invalid','true');P.push({el:x,m:lbl(x)+': '+(x.validity.valueMissing?(x.type==='checkbox'?'please tick this box':x.type==='radio'?'please choose one':'please fill this in'):x.validity.typeMismatch||x.validity.patternMismatch?(x.type==='url'?'enter a full link starting with https://':'check the format'):x.validationMessage)})}
-if(P.length){problem(P);return false}return true}
+try{cf.querySelectorAll('.ferr[data-w]').forEach(q=>q.remove())}catch(_){}
+if(P.length){P.forEach((p,i)=>{try{const x=p.el,box=x.type==='radio'?x.closest('.chks'):x.closest('label');if(!box)return;const q=document.createElement('p');q.className='ferr';q.dataset.w='1';q.id='wf-ferr'+i;q.textContent=x.validity.valueMissing?(x.type==='checkbox'?'Please tick this box to continue.':'Please fill in this field.'):x.type==='email'?'Enter a valid email address.':(x.validationMessage||'Please fill in this field.');box.appendChild(q);x.setAttribute('aria-describedby',q.id)}catch(_){}});
+ problem(P);try{const f0=P[0].el;f0.focus({preventScroll:true});const fs0=f0.closest('fieldset');if(fs0)fs0.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(_){}return false}return true}
 cf.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){ws=+g.dataset.go;wiz();cf.scrollIntoView()}});
 nxt.onclick=()=>{if(wchk()){ws++;wiz();cf.scrollIntoView()}};bk.onclick=()=>{ws--;wiz();cf.scrollIntoView()};
 cf.addEventListener('submit',e=>{e.preventDefault();if(BUSY){const w=document.getElementById('warn');w.style.display='block';w.innerHTML='<b>Your files are still uploading.</b><br>Please keep this page open and wait for the confirmation. You do not need to press Submit again.';w.scrollIntoView({block:'center'});return}
@@ -1129,7 +1187,7 @@ cf.addEventListener('submit',e=>{e.preventDefault();if(BUSY){const w=document.ge
 slots();wiz();route();
 
 /* ===== portal: roles, cases, 3D viewer v2 ===== */
-let USR=null,DB=null,AS=null,DL=null,UID=null,OWN=false,RX=null,ROLE='guest',CASES={},SEL=null,VT=null,V=null,SUBS=[],KN={},LAST='',BUSY=0;
+let CLD=0,USR=null,DB=null,AS=null,DL=null,UID=null,OWN=false,RX=null,ROLE='guest',CASES={},SEL=null,VT=null,V=null,SUBS=[],KN={},LAST='',BUSY=0;
 let REAL='guest',VU=null,TD=[]; // REAL: the signed-in person's own role; VU: doctor account a staff member is viewing the site as; TD: test doctors for that picker
 const DU=()=>VU||UID; // the doctor account in effect
 let MS=null;
@@ -2081,17 +2139,17 @@ function history(c){const lg=(c.log||[]).slice().sort((a,b)=>a.at-b.at),ms=(c.ms
  const d=c.decision;if(d&&!lg.some(l=>(l.s==='Approved'||l.s==='Revision requested')&&Math.abs(l.at-d.at)<60000))ev.push({at:d.at,t:d.type==='approved'?`Version ${d.v} approved for manufacturing`:`Revision requested on version ${d.v}`,sm:d.type==='revision'?`Reason: ${d.reason||''}${d.note?'. Note: '+d.note:''}`:'',by:''});
  if(ev.length<2)return'<p class="hint">No versions yet.</p>';
  return`<ul class="hist">${ev.sort((a,b)=>b.at-a.at).map(e=>`<li>${E(e.t)}${e.sm?`<small>${E(e.sm)}</small>`:''}<small>${when(e.at)}${e.by?' · '+e.by:''}</small></li>`).join('')}</ul>`}
-const drows=a=>{const r=a.filter(x=>x[1]!==''&&x[1]!=null&&x[1]!==false);return r.length?`<dl>${r.map(x=>`<dt>${E(x[0])}</dt><dd>${E(x[1])}</dd>`).join('')}</dl>`:''};
+const drows=a=>{const r=a.filter(x=>x[1]!==''&&x[1]!=null&&x[1]!==false);return r.length?`<dl>${r.map(x=>`<dt>${E(x[0])}</dt><dd>${x[2]==='ltr'?`<bdi dir="ltr">${E(x[1])}</bdi>`:x[2]?x[2]:E(x[1])}</dd>`).join('')}</dl>`:''};
 // Case list: status counters (click to filter), a search box and a table. LF/LQ keep the filter across redraws.
 let LF='all',LQ='';
 const GROUPS=[['all','All cases',()=>1],['new','Submitted',c=>['Submitted','Records checking'].includes(c.status)],['plan','In planning',c=>c.status==='Treatment planning'],['rev','Ready for review',c=>['3D setup ready','Doctor review'].includes(c.status)],['chg','Revision requested',c=>c.status==='Revision requested'],['mfg','Approved / in production',c=>['Approved','Manufacturing','Quality control','Dispatched'].includes(c.status)],['done','Delivered',c=>c.status==='Delivered']];
 const lastAt=c=>Math.max(c.created||0,...(c.log||[]).map(l=>l.at||0),...(c.msgs||[]).map(m=>m.at||0));
 function caseRows(ks){const S=ROLE==='staff',g=GROUPS.find(x=>x[0]===LF)||GROUPS[0],q=LQ.trim().toLowerCase();
  const rows=ks.map(k=>CASES[k]).filter(c=>g[2](c)).filter(c=>{if(!q)return true;const f=c.form||{};return[c.code,f.pn,(c.doctor||{}).name,f.br].some(v=>String(v||'').toLowerCase().includes(q))});
- return rows.length?rows.map(x=>{const f=x.form||{},d=x.doctor||{},as=S?asg(x):null;return`<tr><td><a href="#c-${E(x._id)}"><b>${E(x.code)}</b></a></td>${S?`<td>${E(d.name||'Doctor')}</td><td>${E(f.pn||'')}</td><td>${as?E(as.name):'<span class="hint">Unassigned</span>'}</td>`:`<td>${E(f.pn||'')}</td><td>${E(f.br||d.addr||'')}</td>`}<td>${E(typeLabel(x))}</td><td><span class="pill">${E(x.status)}</span>${x.hold?' '+HOLDP:''}${S&&caseMiss(x).length?' <small class="hint">records incomplete</small>':''}</td><td>${when(x.created)}</td><td>${when(lastAt(x))}</td></tr>`}).join(''):`<tr><td colspan="${S?8:7}" class="hint">No cases match.</td></tr>`}
+ return rows.length?rows.map(x=>{const f=x.form||{},d=x.doctor||{},as=S?asg(x):null;return`<tr><td data-label="Case ID" class="cid"><a href="#c-${E(x._id)}"><b>${E(x.code)}</b></a></td>${S?`<td data-label="Doctor">${E(d.name||'Doctor')}</td><td data-label="Patient">${E(f.pn||'')}</td><td data-label="Assignee">${as?E(as.name):'<span class="hint">Unassigned</span>'}</td>`:`<td data-label="Patient">${E(f.pn||'')}</td><td data-label="Clinic / branch">${E(f.br||d.addr||'')}</td>`}<td data-label="Type">${E(typeLabel(x))}</td><td data-label="Status" class="cst"><span class="pill">${E(x.status)}</span>${x.hold?' '+HOLDP:''}${S&&caseMiss(x).length?' <small class="hint">records incomplete</small>':''}</td><td data-label="Submitted" class="cdt"><span class="ml">Submitted</span> ${when(x.created)}</td><td data-label="Last update" class="cdt"><span class="ml">Last update</span> ${when(lastAt(x))}</td></tr>`}).join(''):`<tr class="cemp"><td colspan="${S?8:7}"><p>No cases match your search.</p><button type="button" class="lnk" data-clr="1">Clear search</button></td></tr>`}
 function caseList(ks){const S=ROLE==='staff';
  return`<div class="cnt">${GROUPS.map(g=>`<button type="button" class="ct" data-lf="${g[0]}" aria-pressed="${g[0]===LF}"><b>${ks.filter(k=>g[2](CASES[k])).length}</b><span>${g[1]}</span></button>`).join('')}</div>
- <div class="g" style="grid-template-columns:minmax(0,420px);margin:16px 0"><input id="lq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search by case ID${S?', doctor or patient':', patient or branch'}" aria-label="Search cases" value="${E(LQ)}"></div>
+ <div class="lqw"><svg class="lqi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search by case ID${S?', doctor or patient':', patient or branch'}" aria-label="Search cases" value="${E(LQ)}"><button type="button" class="lqx" id="lqx" data-lqx="1" aria-label="Clear search"${LQ?'':' hidden'}>×</button></div>
  <div class="tbw"><table class="ctab"><thead><tr><th>Case ID</th>${S?'<th>Doctor</th><th>Patient</th><th>Assignee</th>':'<th>Patient</th><th>Clinic / branch</th>'}<th>Type</th><th>Status</th><th>Submitted</th><th>Last update</th></tr></thead><tbody id="lrows">${caseRows(ks)}</tbody></table></div>`}
 // The doctor decides only on a released plan that is waiting for a decision; staff never decide for the doctor. The page draws the
 // decision box by this rule and the Approve and Request revision actions check the same rule, so the two cannot disagree.
@@ -2116,8 +2174,8 @@ function casePage(c){const S=ROLE==='staff'&&!c._demo,pl=c.plan,f=c.form||{},d=c
  return `<div class="cp">${c._demo?'':'<div><a class="back" href="#app">← All cases</a></div>'}
  <section><h3 style="margin:0 0 6px"><bdi>${E(c.code)}</bdi> <span class="pill">${E(c.status)}</span>${c.hold?' '+HOLDP:''}</h3><p class="hint" style="margin:0">${E(typeLabel(c))} · Submitted ${when(c.created)}${pl?' · Setup v'+E(pl.v):''}</p></section>
  ${dec}
- <div class="cp2"><section><h4>Doctor information</h4>${drows([['Name',d.name||f.dn],['Clinic / address',d.addr||f.da],['Phone',d.phone||f.dp],['Email',d.email||f.de]])||'<p class="hint">Not provided</p>'}</section>
- <section><h4>Patient information</h4>${S?drows([['Alignora code',c.code],['Name',f.pn],['Age',age?age+' years':''],['Gender',f.g]]):drows([['Name or reference',f.pn],['Gender',f.g],['Date of birth',f.pb?f.pb+(age?' ('+age+' years)':''):'']])}</section></div>
+ <div class="cp2"><section><h4>Doctor information</h4>${drows([['Name',d.name||f.dn],['Clinic / address',d.addr||f.da],['Phone',d.phone||f.dp,'ltr'],['Email',d.email||f.de,'ltr']])||'<p class="hint">Not provided</p>'}</section>
+ <section><h4>Patient information</h4>${S?drows([['Alignora code',c.code],['Name',f.pn],['Age',age?age+' years':''],['Gender',f.g]]):drows([['Name or reference',f.pn],['Gender',f.g],['Date of birth',f.pb?f.pb+(age?' ('+age+' years)':''):'',f.pb?`<bdi dir="ltr">${E(f.pb)}</bdi>${age?E(' ('+age+' years)'):''}`:'']])}</section></div>
  <section><h4>Chief complaint</h4><p style="margin:0">${f.cc?E(f.cc):'Not provided'}</p></section>
  <section><h4>Treatment goals and preferences</h4>${goals||'<p class="hint">Not provided</p>'}</section>
  <section><h4>Special requests</h4>${sp.length?drows(sp):'<p class="hint">None</p>'}</section>
@@ -2134,9 +2192,9 @@ function draw(){const b=document.getElementById('appbody');if(!b)return;const pi
  const s=selFromHash();if(s!==SEL){SEL=s;VT=null;RX=null}
  document.querySelectorAll('#app .apph,#app .sub').forEach(x=>{x.hidden=SEL!==null}); // a case is its own page: no list heading above it
  const ks=Object.keys(CASES).sort((a,b)=>CASES[b].created-CASES[a].created),c=SEL&&CASES[SEL];
- const sig=JSON.stringify([ks.map(k=>CASES[k]),SEL,VT,location.hash]);if(sig===LAST&&b.innerHTML)return;LAST=sig;
+ const sig=JSON.stringify([ks.map(k=>CASES[k]),SEL,VT,location.hash,CLD]);if(sig===LAST&&b.innerHTML)return;LAST=sig;
  if(V){V.stop();V=null}
- if(SEL===null){b.innerHTML=ks.length?caseList(ks):'<p class="hint">No cases yet. <a href="#case" style="color:var(--teal-d);font-weight:600">Submit a case</a></p>';return}
+ if(SEL===null){b.innerHTML=ks.length?caseList(ks):(ROLE==='doctor'&&!CLD&&!(c&&c._demo)?'<div class="skl" role="status" aria-label="Loading cases…"><i></i><i></i><i></i></div>':`<div class="cempty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><p>No cases yet.</p>${ROLE==='staff'?'':'<a class="btn" href="#case">Submit a case</a>'}</div>`);return}
  if(!c){b.innerHTML='<div class="card"><h3>This case isn’t available</h3><p>It may still be loading, or it isn’t linked to your account. <a class="back" href="#app">All cases</a></p></div>';return}
  b.innerHTML=casePage(c);msgFx(b);
  if(ROLE==='doctor'&&c.status==='3D setup ready'&&c.plan&&!c.hold&&AUTO!==c._id){AUTO=c._id;cref(c).update({status:'Doctor review',log:log(c,'Doctor review')}).catch(()=>{})}}
@@ -2169,8 +2227,8 @@ function vdraw(){const b=document.getElementById('vpage');if(!b)return;const m=/
    if(nb){nb.hidden=!(df&&df.length);if(df&&df.length)nb.textContent='Check the teeth before release. '+df.join('. ')+'. The plan cannot be released until this matches or a team leader accepts it on the case page.'}
    if(canEd(c)&&(!ck.viewed||!same))ipatch(c,{check:Object.assign({},ck,{viewed:true,teeth:fd,teethOk:same?ck.teethOk||null:null})},'Previewed the plan in the viewer').catch(()=>{})}:null;
  VP=mkV(bx,Object.assign({},o,{wait:1,full:1,onReady:seen}))}
-function setC(u,s){Object.keys(CASES).filter(k=>k.startsWith(u+'/')).forEach(k=>delete CASES[k]);s.docs.forEach(d=>{CASES[u+'/'+d.id]={...d.data(),_u:u,_id:d.id}});draw();vdraw()}
-function start(){if(ROLE==='doctor'){const u=DU();SUBS.push(DB.collection(`cases/${u}/c`).onSnapshot(s=>setC(u,s),()=>{}))}
+function setC(u,s){Object.keys(CASES).filter(k=>k.startsWith(u+'/')).forEach(k=>delete CASES[k]);s.docs.forEach(d=>{CASES[u+'/'+d.id]={...d.data(),_u:u,_id:d.id}});CLD=1;draw();vdraw()}
+function start(){if(ROLE==='doctor'){const u=DU();SUBS.push(DB.collection(`cases/${u}/c`).onSnapshot(s=>setC(u,s),()=>{CLD=1;LAST='';draw()}))}
  if(ROLE==='staff')SUBS.push(DB.collection('doctors').onSnapshot(s=>{s.docs.forEach(d=>{DOCS[d.id]=d.data();if(!KN[d.id]){KN[d.id]=1;SUBS.push(DB.collection(`cases/${d.id}/c`).onSnapshot(q=>setC(d.id,q),()=>{}));SUBS.push(DB.collection(`internal/${d.id}/c`).onSnapshot(q=>{Object.keys(INT).filter(k=>k.startsWith(d.id+'/')).forEach(k=>delete INT[k]);q.docs.forEach(x=>{INT[d.id+'/'+x.id]=x.data()});INTOK[d.id]=1;sdraw();vdraw()},()=>{}))}});sdraw()},()=>{}));
  if(ROLE==='staff')SUBS.push(DB.collection('staff').onSnapshot(s=>{STAFF={};STAFFOK=1;s.docs.forEach(x=>{const o=x.data()||{};STAFF[x.id]=Object.assign({},o,{role:canon(o.role)})});badge();sdraw();accDraw()},()=>{}));
  if(ROLE==='staff')SUBS.push(DB.collection('staff/_req/r').onSnapshot(async s=>{REQ={};s.docs.forEach(x=>{REQ[x.id]=x.data()});const ids=Object.keys(REQ).filter(k=>!PROF[k]);if(ids.length&&USR&&USR.profiles)try{Object.assign(PROF,await USR.profiles(ids))}catch(e){}SLAST='';sdraw()},()=>{}));
@@ -2185,7 +2243,7 @@ async function boot(){try{if(window.claude&&claude.use){USR=await claude.use('us
 // Staff can look at the site as a doctor: their own doctor account ("self") or one of the fake test doctors. Everything then
 // runs exactly as for a doctor (same pages, same writes), until they switch back. The choice is remembered on this device.
 async function setRole(as){as=REAL==='staff'&&(as==='self'||/^test-/.test(as||''))?as:'';
- MFA=null;MFAE=null;SUBS.forEach(u=>{try{typeof u==='function'&&u()}catch(e){}});SUBS=[];CASES={};Object.keys(INT).forEach(k=>delete INT[k]);Object.keys(KN).forEach(k=>delete KN[k]);Object.keys(INTOK).forEach(k=>delete INTOK[k]);SEL=null;LAST='';SLAST='';
+ MFA=null;MFAE=null;SUBS.forEach(u=>{try{typeof u==='function'&&u()}catch(e){}});SUBS=[];CASES={};CLD=0;Object.keys(INT).forEach(k=>delete INT[k]);Object.keys(KN).forEach(k=>delete KN[k]);Object.keys(INTOK).forEach(k=>delete INTOK[k]);SEL=null;LAST='';SLAST='';
  VU=as?(as==='self'?UID:as):null;ROLE=VU?'doctor':REAL;try{localStorage.setItem('al-viewas',as)}catch(e){}
  DOC=null;if(ROLE==='doctor')try{DOC=(await DB.doc('doctors/'+DU()).get()).data()||null}catch(e){DOC=null}
  document.body.dataset.role=ROLE;vasDraw();route();badge();fillWizard();start()}
@@ -2384,12 +2442,14 @@ async function recAction(c,a,t,$){const S=ROLE==='staff',nm=S?((me()||{}).name||
  if(a==='delok'){if(!OWN)return false;try{if(AS)await AS.delete(x.o.id)}catch(e){if((e&&e.code)!=='not_found'){say('Could not delete the file: '+(e.code||e.message||'error'));return false}}
   arch.splice(j,1);await cref(c).update({arch,msgs:(c.msgs||[]).concat({w,t:`Alignora permanently deleted an archived record. ${n}`,at}),log:(c.log||[]).concat({s:'Record deleted',by:ROLE,who:whoN(),at,n})});return true}
  return false}
-document.getElementById('appbody').addEventListener('input',e=>{if(e.target.id!=='lq')return;LQ=e.target.value;const r=document.getElementById('lrows');if(r)r.innerHTML=caseRows(Object.keys(CASES).sort((a,b)=>CASES[b].created-CASES[a].created))});
+document.getElementById('appbody').addEventListener('input',e=>{if(e.target.id!=='lq')return;LQ=e.target.value;const qx=document.getElementById('lqx');if(qx)qx.hidden=!LQ;const r=document.getElementById('lrows');if(r)r.innerHTML=caseRows(Object.keys(CASES).sort((a,b)=>CASES[b].created-CASES[a].created))});
 document.getElementById('appbody').addEventListener('change',e=>{if(e.target.id!=='ars')return;const s=SLOTS.find(x=>x.k===e.target.value),f=document.getElementById('arf'),h=document.getElementById('arh');if(s&&f){f.accept=s.a;f.value=''}if(s&&h)h.textContent=s.h});
 // Each entry of a case's history names the person (who), not only "doctor" or "staff"; x adds details (version, reason).
 const whoN=()=>{try{return String((REAL==='staff'?(me()||{}).name:(DOC||{}).name)||'').slice(0,80)}catch(e){return''}};
 const log=(c,s,x)=>(c.log||[]).concat(Object.assign({s,by:c._demo?'doctor':ROLE,who:whoN(),at:Date.now()},x||{})),nums=s=>(s||'').split(/[^\d]+/).filter(x=>/^\d\d$/.test(x)).map(Number);
-const caseClick=async(e,getC)=>{const lf=e.target.closest('[data-lf]');if(lf){LF=lf.dataset.lf;LAST='';draw();return}const t=e.target.closest('[data-dl],[data-dlp],[data-a]');if(!t)return;const c=getC();
+const caseClick=async(e,getC)=>{const lf=e.target.closest('[data-lf]');if(lf){LF=lf.dataset.lf;LAST='';draw();return}
+ if(e.target.closest('[data-clr]')){LQ='';LF='all';LAST='';draw();return}
+ if(e.target.closest('[data-lqx]')){LQ='';LAST='';draw();const qi=document.getElementById('lq');if(qi)qi.focus();return}const t=e.target.closest('[data-dl],[data-dlp],[data-a]');if(!t)return;const c=getC();
  if(!c)return;if(t.dataset.dl){const[k,i]=t.dataset.dl.split(':');dl(c.files[k][+i]);return}
  if(t.hasAttribute('data-dlp')){dl(c.plan.pdf);return}
  const a=t.dataset.a,$=id=>document.getElementById(id);if(t.tagName==='BUTTON')t.disabled=true;
@@ -2415,7 +2475,7 @@ for(const id of['appbody','demobody']){const bd=document.getElementById(id);
 let SKIPF=0; // the doctor chose to submit without the files that failed to upload
 async function submitCase(){const w=document.getElementById('warn'),say=m=>{w.style.display='block';w.textContent=m};
  if(ROLE==='guest'||!DB||!UID){w.style.display='block';w.innerHTML='<b>Sign in required</b><br>Only invited doctors can submit cases. <a href="#register">Request access</a>.';return}
- BUSY=1;sb.textContent='Uploading, please wait';try{const files={},list=WS.flatMap(s=>F[s.k].map(o=>o.f));w.style.display='block';w.innerHTML='<b>Uploading your records.</b> Keep this page open until the case is saved.<div id="wup"></div>';
+ BUSY=1;sb.classList.add('busy');sb.textContent='Sending…';try{const files={},list=WS.flatMap(s=>F[s.k].map(o=>o.f));w.style.display='block';w.innerHTML='<b>Uploading your records.</b> Keep this page open until the case is saved.<div id="wup"></div>';
  const got=await upAll(list,document.getElementById('wup'),'Records',SKIPF);let i=0;for(const s of WS)files[s.k]=F[s.k].map(()=>got[i++]).filter(Boolean);const lost=got.fails||[];
  const form={};for(const[k,v]of new FormData(cf)){if(typeof v!=='string')continue;form[k]=k in form?[].concat(form[k],v):v}
  const id='c'+Date.now().toString(36),code='AL-'+String(Date.now()).slice(-6),doctor={name:form.dn||'',phone:form.dp||'',email:form.de||'',addr:form.da||''};
@@ -2424,7 +2484,7 @@ async function submitCase(){const w=document.getElementById('warn'),say=m=>{w.st
  w.style.display='none';cf.reset();SLOTS.forEach(s=>F[s.k]=[]);slots();ws=0;wiz();document.getElementById('today').valueAsDate=new Date();
  VT=null;LAST='';location.hash='c-'+id;toast('Case '+code+' received. You can follow it here and in My cases.',1)}
  catch(e){w.style.display='block';const u=document.getElementById('wup'),n=(e.fails||[]).length;w.innerHTML='<b>The case was not submitted yet.</b><p style="margin:4px 0">'+E(e.message||e.code||'unknown error')+'</p>'+(n?`<p style="margin:4px 0">You can also submit the case now without ${n===1?'that file':'those '+n+' files'} and send ${n===1?'it':'them'} later: with Add records on the case page, or as a link (Google Drive or similar) in Messages.</p><button type="button" class="btn ghost sm" id="subskip">Submit without ${n===1?'that file':'those '+n+' files'}</button>`:'');if(u)w.appendChild(u);
-  const sk=document.getElementById('subskip');if(sk)sk.onclick=()=>{SKIPF=1;submitCase()}}BUSY=0;sb.textContent='Submit case'}
+  const sk=document.getElementById('subskip');if(sk)sk.onclick=()=>{SKIPF=1;submitCase()}}BUSY=0;sb.classList.remove('busy');sb.textContent='Submit case'}
 /* ===== staff area ===== */
 let STAFFOK=0,SPERF=0;let INT={},STAFF={},SSEL=null,SF='all',SV=null,SLAST='',SOPEN={},INTOK={},OPENED=null,LASTC=null; // INTOK[doctor]: that doctor's internal records have arrived; OPENED/LASTC: case last logged as opened / last shown
 const ROLES=['Admin','Team leader','Treatment planner','Supervisor','Case coordinator','Reception','Lab and manufacturing','Orthodontist consultant','Accountant'];
@@ -3030,7 +3090,6 @@ const AR={"Skip to content":"انتقل إلى المحتوى",
  "Please keep this page open and wait for the confirmation. You do not need to press Submit again.":"من فضلك أبقِ هذه الصفحة مفتوحة وانتظر التأكيد. لا تحتاج إلى الضغط على «إرسال» مرة أخرى.",
  "Sign in required":"يجب تسجيل الدخول",
  "Only invited doctors can submit cases.":"الأطباء المدعوون فقط يمكنهم إرسال الحالات.",
- "Uploading, please wait":"جارٍ الرفع، من فضلك انتظر",
  "Uploading your records.":"جارٍ رفع سجلاتك.",
  "Keep this page open until the case is saved.":"أبقِ هذه الصفحة مفتوحة حتى تُحفظ الحالة.",
  "Files":"الملفات",
@@ -3065,7 +3124,10 @@ const AR={"Skip to content":"انتقل إلى المحتوى",
  "Assignee":"المسؤول",
  "Unassigned":"غير مُسندة",
  "records incomplete":"السجلات غير مكتملة",
- "No cases match.":"لا توجد حالات مطابقة.",
+ "No cases match your search.":"لا توجد حالات تطابق بحثك.",
+ "Clear search":"مسح البحث",
+ "Loading cases…":"جارٍ تحميل الحالات…",
+ "Fields marked * are required.":"الحقول المعلّمة بعلامة * مطلوبة.",
  "Records checking":"فحص السجلات",
  "Treatment planning":"تخطيط العلاج",
  "3D setup ready":"التصميم ثلاثي الأبعاد جاهز",
