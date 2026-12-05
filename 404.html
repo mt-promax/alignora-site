@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
 <title>Page not found | Alignora</title>
 <style>
 :root{--bg:#EFF6FA;--surface:#fff;--ink:#14304F;--muted:#52697F;--line:#D3E4EE;--teal:#4FB8DE;--teal-d:#1E6E92}
@@ -9,21 +10,21 @@
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.6 'Bricolage Grotesque','IBM Plex Sans Arabic',Figtree,system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center}
 main{width:100%;max-width:440px;padding:40px 24px 32px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
 .logo{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
-.logo i{width:22px;height:14px;border:3px solid var(--teal);border-radius:8px 8px 11px 11px;display:block}
 h1{margin:0 0 8px;font-size:28px;line-height:1.2;letter-spacing:-.02em}
 p{margin:0;color:var(--muted)}
 .ar{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
 .ar h2{margin:0 0 8px;font-size:24px;line-height:1.3;color:var(--ink)}
-.btn{display:inline-block;margin-top:28px;min-height:48px;padding:12px 28px;border-radius:999px;border:2px solid var(--teal);background:var(--teal);color:#04201C;font:inherit;font-weight:600;text-decoration:none}
+.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.35;margin-top:28px;min-height:48px;padding:12px 28px;border-radius:999px;border:2px solid var(--teal);background:var(--teal);color:#04201C;font:inherit;font-weight:600;text-decoration:none}
+.btn2{font-weight:500;font-size:14px}
 .btn:hover{filter:brightness(1.06)}
 .btn:focus-visible,.logo:focus-visible{outline:3px solid var(--teal-d);outline-offset:3px}
 @media (prefers-color-scheme:dark){.btn:focus-visible,.logo:focus-visible{outline-color:var(--ink)}}
-@media (max-width:420px){main{padding:32px 20px 28px}h1{font-size:24px}.ar h2{font-size:21px}.btn{display:block}}
+@media (max-width:420px){main{padding:32px 20px 28px}h1{font-size:24px}.ar h2{font-size:21px}.btn{display:flex}}
 </style></head>
 <body><main>
-<a class="logo" href="/" aria-label="Alignora"><i></i>Alignora</a>
+<a class="logo" href="/" aria-label="Alignora">Alignora</a>
 <h1>Page not found</h1>
 <p>This address is not part of the Alignora site.</p>
-<div class="ar" dir="rtl" lang="ar"><h2>الصفحة غير موجودة</h2><p>هذا العنوان ليس جزءًا من موقع Alignora.</p></div>
-<a class="btn" href="/">Go to the home page <span dir="rtl" lang="ar">· الصفحة الرئيسية</span></a>
+<div class="ar" dir="rtl" lang="ar"><h2>الصفحة غير موجودة</h2><p>هذا العنوان ليس جزءًا من موقع <bdi>Alignora</bdi>.</p></div>
+<a class="btn" href="/"><span>Go to the home page</span><span dir="rtl" lang="ar" class="btn2">الصفحة الرئيسية</span></a>
 </main></body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-ibQiIKkHq82BDcdFFlLNmr6P3MIS9Z0Qu7lZa0AATpg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-SVT5ZeZ7qBNFl+Hysh5el6oKVsO/boUC6MXMILtjgqk=' 'sha256-Mq96K/ZHueGvx1F8sL41jSy7CeT9Tzp1qkFZS1O10ug=' 'sha256-l9RQHCY0PBY2HjB6ehLdRrFJlpUTz6bE46kPQGOWmqs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vkyotxuscmcuryrhibby.supabase.co; connect-src 'self' blob: https://vkyotxuscmcuryrhibby.supabase.co wss://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -743,6 +743,34 @@ main{padding-bottom:80px}
 .ibar .btn.sm{margin-inline-start:auto}
 .ibar .btn.sm+.lnk{margin-inline-start:0}
 .ibar .ibx{min-width:40px;min-height:40px;display:inline-grid;place-items:center;color:var(--muted);text-decoration:none}
+
+/* round 7: mixed-direction text */
+a[href^="mailto:"],a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}
+input[type="email"],input[type="tel"],input[type="url"],input[autocomplete="one-time-code"],input[name="l"]{direction:ltr}
+[dir="rtl"] input[type="email"],[dir="rtl"] input[type="tel"],[dir="rtl"] input[type="url"],[dir="rtl"] input[autocomplete="one-time-code"],[dir="rtl"] input[name="l"]{text-align:end}
+input[autocomplete="name"],input[autocomplete="organization"],input[autocomplete="street-address"],input[autocomplete="address-level2"],input[autocomplete="country-name"]{unicode-bidi:plaintext}
+.rfn,.rf a{unicode-bidi:plaintext}
+[dir="rtl"] input[dir="auto"]:placeholder-shown,[dir="rtl"] textarea[dir="auto"]:placeholder-shown{direction:rtl}
+bdi[dir="ltr"]{unicode-bidi:isolate}
+/* round 7: round 6 notice bar gap */
+#regnote .ibar{margin-block-end:32px}
+#regnote .ibar .btn.sm{min-height:40px}
+@media (max-width:640px){#regnote .ibar{margin-block-end:24px}}
+
+/* round 7: print (case page and treatment report) */
+@page{margin:14mm}
+@media print{
+html,body{background:#fff!important;color:#000!important}
+*,*::before,*::after{box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
+header,nav,.skip,#fbb,#fbd,#toast,.toast,footer .soc,.cta-strip,.cta-band,.ibar,.back,.vc,.vch,.dec button,.dec .btn,.dec details,.cp .g:has(#mi),.cp .g:has(#xms),.cp .btn,.cp button:not(.pill){display:none!important}
+.cp,.cp *,.rep,.rep *{color:#000!important;border-color:#ccc!important}
+.cp,.cp section,.cp .card,.cp .dec,.cp .bub,.rep,.rep .spt{background:#fff!important}
+.cp section,.cp .card,.cp .dec,.cp2>*,.rep .spt{border:1px solid #ccc!important;border-radius:6px!important}
+.cp section,.cp .card,.cp .dec,.cp2>*,.cp tr,.cp li,.cp .bub,.cp .stp li,.cp .hist li,.cp .rg,.cp .tmg,.rep tr,.rep .tmg,.rep .rn img{break-inside:avoid;page-break-inside:avoid}
+.rep{break-before:page;page-break-before:always}
+a[href]::after{content:none!important}
+a{color:#000!important;text-decoration:none!important}
+}
 </style>
 </head>
 <body data-role="guest">
@@ -914,28 +942,28 @@ main{padding-bottom:80px}
   <form id="cf" style="margin-top:40px" novalidate>
     <ol class="steps" id="steps"></ol>
     <fieldset class="fs"><legend>Doctor information</legend><div class="g">
-      <label>Doctor's name<input name="dn" required autocomplete="name" autocapitalize="words" maxlength="120"></label>
-      <label>Contact number<input type="tel" name="dp" required autocomplete="tel" inputmode="tel" maxlength="30"></label>
-      <label>Email<input type="email" name="de" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="200"></label></div>
-      <label id="brl" hidden>Branch<select name="br" id="brsel"></select></label><label>Clinic / practice address<input name="da" required autocomplete="street-address" maxlength="300"></label></fieldset>
+      <label>Doctor's name<input name="dn" required autocomplete="name" autocapitalize="words" maxlength="120" dir="auto"></label>
+      <label>Contact number<input type="tel" name="dp" required autocomplete="tel" inputmode="tel" maxlength="30" dir="ltr"></label>
+      <label>Email<input type="email" name="de" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="200" dir="ltr"></label></div>
+      <label id="brl" hidden>Branch<select name="br" id="brsel"></select></label><label>Clinic / practice address<input name="da" required autocomplete="street-address" maxlength="300" dir="auto"></label></fieldset>
     <fieldset class="fs"><legend>Patient information</legend><div class="g">
-      <label>Patient's name or reference<input name="pn" required autocomplete="off" autocapitalize="words" maxlength="120"></label>
+      <label>Patient's name or reference<input name="pn" required autocomplete="off" autocapitalize="words" maxlength="120" dir="auto"></label>
       <label>Date of birth<input type="date" name="pb" id="pbd" required autocomplete="off" min="1900-01-01"></label>
       <label>Date of submission<input type="date" name="ps" id="today" autocomplete="off"></label></div>
       <div class="chks"><span style="font-weight:600">Gender</span><label class="chk"><input type="radio" name="g" value="Male" required>Male</label><label class="chk"><input type="radio" name="g" value="Female">Female</label></div></fieldset>
     <fieldset class="fs"><legend>Chief complaint and goals</legend>
-      <label>Chief complaint<textarea rows="2" name="cc" required maxlength="2000"></textarea></label>
-      <label>Treatment goals / instructions<textarea rows="3" name="tg" required maxlength="4000"></textarea></label></fieldset>
+      <label>Chief complaint<textarea rows="2" name="cc" required maxlength="2000" dir="auto"></textarea></label>
+      <label>Treatment goals / instructions<textarea rows="3" name="tg" required maxlength="4000" dir="auto"></textarea></label></fieldset>
     <fieldset class="fs"><legend>Diagnosis</legend>
       <div class="g" id="cls"></div><div class="g" id="mid"></div></fieldset>
     <fieldset class="fs"><legend>Treatment preferences</legend><div class="g" id="prefs"></div></fieldset>
     <fieldset class="fs"><legend>Tooth charts <span class="hint">tick the teeth</span></legend><div id="charts" style="display:grid;gap:22px"></div></fieldset>
-    <fieldset class="fs"><legend>Upload the records</legend><div id="slots" class="slots"></div><label>CBCT link <span class="hint">(optional) Google Drive, Dropbox or similar. Set sharing to “anyone with the link can view”.</span><input type="url" name="cbl" pattern="https?://.+" placeholder="https://" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1000"></label><label>Additional notes<textarea rows="2" name="an" maxlength="4000"></textarea></label></fieldset>
+    <fieldset class="fs"><legend>Upload the records</legend><div id="slots" class="slots"></div><label>CBCT link <span class="hint">(optional) Google Drive, Dropbox or similar. Set sharing to “anyone with the link can view”.</span><input type="url" name="cbl" pattern="https?://.+" placeholder="https://" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1000" dir="ltr"></label><label>Additional notes<textarea rows="2" name="an" maxlength="4000" dir="auto"></textarea></label></fieldset>
     <fieldset class="fs"><legend>Doctor's confirmation</legend>
       <label class="chk" style="align-items:flex-start"><input type="checkbox" name="cf" required style="margin-top:6px">By signing, I confirm the diagnosis, request treatment planning, and will approve the final plan before production.</label>
       <div class="g"><label>Package<select name="pkg"><option>Selected by Alignora after planning</option><option>Lite (up to 10 per arch)</option><option>Core (11 to 20 per arch)</option><option>Complete (21 to 30 per arch)</option><option>Treatment plan only</option></select></label></div>
       <label class="chk" style="align-items:flex-start"><input type="checkbox" name="consent" required style="margin-top:6px">I confirm the patient has consented to sharing these records with Alignora.</label>
-      <div class="g"><label>Doctor's signature (type your full name)<input name="sg" required autocomplete="name" autocapitalize="words" maxlength="120"></label></div></fieldset>
+      <div class="g"><label>Doctor's signature (type your full name)<input name="sg" required autocomplete="name" autocapitalize="words" maxlength="120" dir="auto"></label></div></fieldset>
     <div id="sumry"></div><div class="warn" id="warn" role="alert"></div>
     <div class="wn"><button class="btn ghost" type="button" id="bk">Back</button><button class="btn" type="button" id="nxt">Continue</button><button class="btn" type="submit" id="sub" hidden>Submit case</button></div>
     <div class="ok" id="caseok" role="status">Case received. Alignora will check your records and assign a patient code.</div>
@@ -949,14 +977,14 @@ main{padding-bottom:80px}
     <div class="nx"><h3>What happens next</h3><ol><li>Send this form with a photo or PDF of your license.</li><li>Alignora checks your license and details.</li><li>You get an email invitation to sign in to the portal.</li></ol></div>
   </div>
   <form id="reg" novalidate>
-    <div class="row"><label>Full name<input name="n" required autocomplete="name" autocapitalize="words" maxlength="120"></label>
+    <div class="row"><label>Full name<input name="n" required autocomplete="name" autocapitalize="words" maxlength="120" dir="auto"></label>
     <label>Dental specialty<select name="s"><option>Orthodontics</option><option>General dentistry</option><option>Other</option></select></label></div>
-    <div class="row"><label>License / registration number<input name="l" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60"></label>
-    <label>Clinic name<input name="c" required autocomplete="organization" maxlength="160"></label></div>
-    <div class="row"><label>Email<input type="email" name="e" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="200"></label>
-    <label>Phone<input type="tel" name="p" required autocomplete="tel" inputmode="tel" maxlength="30"></label></div>
-    <div class="row"><label>Country<input name="co" required autocomplete="country-name" maxlength="80"></label><label>City<input name="ci" required autocomplete="address-level2" maxlength="80"></label></div>
-    <label>Clinic address<input name="a" autocomplete="street-address" maxlength="200"></label>
+    <div class="row"><label>License / registration number<input name="l" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" dir="ltr"></label>
+    <label>Clinic name<input name="c" required autocomplete="organization" maxlength="160" dir="auto"></label></div>
+    <div class="row"><label>Email<input type="email" name="e" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="200" dir="ltr"></label>
+    <label>Phone<input type="tel" name="p" required autocomplete="tel" inputmode="tel" maxlength="30" dir="ltr"></label></div>
+    <div class="row"><label>Country<input name="co" required autocomplete="country-name" maxlength="80" dir="auto"></label><label>City<input name="ci" required autocomplete="address-level2" maxlength="80" dir="auto"></label></div>
+    <label>Clinic address<input name="a" autocomplete="street-address" maxlength="200" dir="auto"></label>
     <p class="hint" style="margin:0">Have a photo or PDF of your dental license ready: you send it with the request in the next step.</p>
     <label class="chk"><input type="checkbox" required>I confirm I am a licensed dentist or orthodontist and the details above are correct.</label>
     <button class="btn" type="submit"><span class="bt">Send access request</span><span class="bs" hidden><span class="spin" aria-hidden="true"></span>Sending…</span></button>
@@ -978,8 +1006,8 @@ main{padding-bottom:80px}
     </div>
   </div>
   <form id="con" novalidate>
-    <div class="row"><label>Name<input name="name" required autocomplete="name" autocapitalize="words" maxlength="120"></label><label>Email<input type="email" name="email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="200"></label></div>
-    <label>Message<textarea name="message" rows="4" required maxlength="4000"></textarea></label>
+    <div class="row"><label>Name<input name="name" required autocomplete="name" autocapitalize="words" maxlength="120" dir="auto"></label><label>Email<input type="email" name="email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="200" dir="ltr"></label></div>
+    <label>Message<textarea name="message" rows="4" required maxlength="4000" dir="auto"></textarea></label>
     <button class="btn" type="submit"><span class="bt">Send message</span><span class="bs" hidden><span class="spin" aria-hidden="true"></span>Sending…</span></button>
     <div class="ok" id="conok" role="status" aria-live="polite"></div>
   </form>
@@ -2028,8 +2056,8 @@ function ddraw(){const b=document.getElementById('demobody');if(!b)return;const 
  b.innerHTML=`<div class="ibar">${SVG(18,1.8,'ii','<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/>')}<span>Try it: open the report, send a message, approve the setup or request a revision.</span><button type="button" class="lnk" data-a="demoreset">Start the demo again</button></div>`+casePage(DEMO);msgFx(b)}
 const cref=c=>c._demo?{update:async o=>{Object.assign(DEMO,o)}}:DB.doc(`cases/${c._u}/c/${c._id}`);
 const vo=(c,vt)=>vt==='plan'&&c.plan?{up:c.plan.up||[],lo:c.plan.lo||[],R:c.plan.R,att:c.plan.att,abs:c.plan.abs,ipr:c.plan.ipr,gu:c.plan.gu,gl:c.plan.gl,init:c.plan.init}:{up:c.files.up||[],lo:c.files.lo||[],scan:1}; // scan: the doctor's own scans, before any plan
-function repHTML(c){const p=c.plan;if(!p)return'';const R=p.R||{},g=R.an&&R.an.length?`<table class="spt">${R.an.map((x,i,a)=>{const f=i===0||a[i-1][0]!==x[0];let n=1;if(f)while(i+n<a.length&&a[i+n][0]===x[0])n++;return`<tr${f?' class="g1"':''}>${f?`<th${n>1?` rowspan="${n}"`:''}>${E(x[0])}</th>`:''}<td>${E(x[1])}</td><td>${E(x[2])}</td></tr>`}).join('')}</table>`:'';
- return `<details open><summary>Treatment report</summary><div dir="ltr" lang="en" data-noi18n>${tmHTML(c,p,true)}${(p.renders||[]).length?`<div class="rn">${p.renders.map(i=>`<img src="${E(/^data:/.test(i)?i:'/_blob/'+i)}" alt="Setup render" loading="lazy">`).join('')}</div>`:''}${g}${(R.calc||[]).length?`<table>${R.calc.map(x=>`<tr><td>${E(x[0])}</td><td>${E(x[1])}</td></tr>`).join('')}</table>`:''}</div></details>`}
+function repHTML(c){const p=c.plan;if(!p)return'';const R=p.R||{},rows=(R.an||[]).concat((R.calc||[]).map(x=>{const m=/^(.+?)\((.+)\)$/.exec(String(x[0]));return m?[m[1],m[2],x[1]]:[x[0],'',x[1]]})),g=rows.length?`<table class="spt">${rows.map((x,i,a)=>{const f=i===0||a[i-1][0]!==x[0];let n=1;if(f)while(i+n<a.length&&a[i+n][0]===x[0])n++;return`<tr${f?' class="g1"':''}>${f?`<th${n>1?` rowspan="${n}"`:''}>${E(x[0])}</th>`:''}<td>${E(x[1])}</td><td>${E(x[2])}</td></tr>`}).join('')}</table>`:'';
+ return `<details open class="rep"><summary>Treatment report</summary><div dir="ltr" lang="en" data-noi18n>${tmHTML(c,p,true)}${(p.renders||[]).length?`<div class="rn">${p.renders.map(i=>`<img src="${E(/^data:/.test(i)?i:'/_blob/'+i)}" alt="Setup render" loading="lazy">`).join('')}</div>`:''}${g}</div></details>`}
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.closest)return;const rn=t.closest('.rn');if(!rn)return;t.style.display='none';if([...rn.querySelectorAll('img')].every(i=>i.style.display==='none'))rn.style.display='none'},true);
 function selFromHash(){const m=/^#c-([\w.-]+)$/.exec(location.hash||'');if(!m)return null;return Object.keys(CASES).find(k=>CASES[k]._id===m[1])||'?'+m[1]}
 const TYPES={new:'New case',refinement:'Refinement',mid:'Mid-course adjustment','mid-course':'Mid-course adjustment',retainer:'Retainer'};
@@ -2039,7 +2067,7 @@ function linked(c){const pc=parentCode(c),out=[];Object.keys(CASES).forEach(k=>{
   if(pc&&x.code===pc)r='Parent case';else if(c.code&&parentCode(x)===c.code)r='Follow-up case';else if(pc&&parentCode(x)===pc)r='Related case';
   if(r)out.push(`<li>${r}: <a class="back" href="#c-${E(x._id)}">${E(x.code)}</a> · ${E(typeLabel(x))} · ${E(x.status)}</li>`)});return out}
 function ageOf(pb){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(pb||'');if(!m)return'';const n=new Date();let a=n.getFullYear()-(+m[1]);if(n.getMonth()+1<+m[2]||(n.getMonth()+1===+m[2]&&n.getDate()<+m[3]))a--;return a>=0&&a<130?String(a):''}
-function progress(c){const lg=c.log||[],rv=c.status==='Revision requested'||lg.some(x=>x.s==='Revision requested')||!!(c.decision&&c.decision.type==='revision');return`<ol class="stp">${ST.filter(s=>s!=='Revision requested'||rv).map(s=>{const e=lg.filter(x=>x.s===s).sort((a,b)=>b.at-a.at)[0],cl=s===c.status?'now':(e||s==='Submitted'?'done':''),at=e?e.at:(s==='Submitted'?c.created:0);return`<li${cl?` class="${cl}"`:''}${cl==='now'?' aria-current="step"':''}>${cl==='done'?CK:''}${E(s)}${at?`<small>${when(at)}</small>`:''}</li>`}).join('')}</ol>`}
+function progress(c){const lg=c.log||[],rv=c.status==='Revision requested'||lg.some(x=>x.s==='Revision requested')||!!(c.decision&&c.decision.type==='revision');return`<ol class="stp">${ST.filter(s=>s!=='Revision requested'||rv).map(s=>{const e=lg.filter(x=>x.s===s).sort((a,b)=>b.at-a.at)[0],cl=s===c.status?'now':(e||s==='Submitted'?'done':''),at=e?e.at:(s==='Submitted'?c.created:0);return`<li${cl?` class="${cl}"`:''}${cl==='now'?' aria-current="step"':''}>${cl==='done'?CK:''}${E(s)}${at?`<small><bdi>${when(at)}</bdi></small>`:''}</li>`}).join('')}</ol>`}
 function history(c){const lg=(c.log||[]).slice().sort((a,b)=>a.at-b.at),ms=(c.msgs||[]).filter(m=>m.w==='doctor'&&String(m.t).startsWith('Revision requested (')),ev=[{at:c.created,t:'Case submitted',sm:'',by:''}];let v=0,rel=0,dec=0;
  const by=b=>b==='staff'?'by Alignora':b==='doctor'?'by the doctor':'';
  lg.forEach(l=>{if(l.s==='3D setup ready'){v++;rel++;ev.push({at:l.at,t:`Setup version ${v} released`,by:by(l.by==='staff'||l.by!=='doctor'?'staff':'doctor')})}
@@ -2068,7 +2096,7 @@ function caseList(ks){const S=ROLE==='staff';
 // The doctor decides only on a released plan that is waiting for a decision; staff never decide for the doctor. The page draws the
 // decision box by this rule and the Approve and Request revision actions check the same rule, so the two cannot disagree.
 const DECST=['3D setup ready','Doctor review','Revision requested'],canDec=c=>!(ROLE==='staff'&&!c._demo)&&!!c.plan&&DECST.includes(c.status);
-function casePage(c){const S=ROLE==='staff'&&!c._demo,pl=c.plan,f=c.form||{},d=c.doctor||{},fi=c.files||{},vt=VT||(pl?'plan':'scans'),fl=SLOTS.map(s=>{const n=(fi[s.k]||[]).length;return n?`<div class="rg"><div class="rgh"><b>${s.l}</b><span class="rgc">${n} <span>${n===1?'file':'files'}</span></span></div><ul class="rl">${fi[s.k].map((o,i)=>c._demo?`<li class="rf">${fico(o.name)}<span class="rfn">${E(o.name)}</span></li>`:recItem(s,o,i,S)).join('')}</ul></div>`:''}).join('');
+function casePage(c){const S=ROLE==='staff'&&!c._demo,pl=c.plan,f=c.form||{},d=c.doctor||{},fi=c.files||{},vt=VT||(pl?'plan':'scans'),fl=SLOTS.map(s=>{const n=(fi[s.k]||[]).length;return n?`<div class="rg"><div class="rgh"><b>${s.l}</b><span class="rgc">${n} <span>${n===1?'file':'files'}</span></span></div><ul class="rl">${fi[s.k].map((o,i)=>c._demo?`<li class="rf">${fico(o.name)}<span class="rfn" dir="auto">${E(o.name)}</span></li>`:recItem(s,o,i,S)).join('')}</ul></div>`:''}).join('');
  const canDecide=canDec(c),age=ageOf(f.pb),ch=['Do not move U','Do not move L','Avoid attachments U','Avoid attachments L','Extract before treatment U','Extract before treatment L'];
  const mid=(a,b)=>f[a]?f[a]+(f[b]?' '+f[b]+' mm':''):'',lab=k=>k.replace(/ U$/,' (upper)').replace(/ L$/,' (lower)');
  const sp=[];if(f.dpref)sp.push(['Doctor’s standing preferences',f.dpref]);if(f.an)sp.push(['Additional notes',f.an]);if(pl&&pl.notes)sp.push(['Special requests / lab notes',pl.notes]);if(f.csh==='yes')sp.push(['Case selection help','Requested']);if(c.sel)sp.push(['Case selection answer',c.sel.s+(c.sel.pkg?'. Suggested package: '+c.sel.pkg:'')+(c.sel.notes?'. '+c.sel.notes:'')]);
@@ -2086,7 +2114,7 @@ function casePage(c){const S=ROLE==='staff'&&!c._demo,pl=c.plan,f=c.form||{},d=c
   <details><summary>Request a revision instead</summary><div class="g" style="margin-top:10px"><label>Revision reason<select id="rr">${RR.map(x=>`<option>${x}</option>`).join('')}</select></label></div><label>Instructions <span class="hint">(required: what should be changed)</span><textarea id="rn" rows="2" aria-describedby="rne"></textarea></label><p class="err" id="rne" role="alert" style="margin:4px 0 0"></p><div style="margin-top:8px"><button class="btn ghost sm" data-a="revise">Request revision</button></div></details></section>`
   :(!S&&pl&&dn&&dn.type==='approved'&&dn.v===pl.v?`<section class="dec"><h4>You approved setup version ${E(pl.v)}</h4><p style="margin:0">Approved ${when(dn.at)}.${dn.pkg||pkgOf(pl)?' Package: '+E(dn.pkg||pkgText(pkgOf(pl)))+'.':''} Alignora manufactures from this version; you can follow each step under Case version &amp; progress.</p></section>`:'');
  return `<div class="cp">${c._demo?'':'<div><a class="back" href="#app">← All cases</a></div>'}
- <section><h3 style="margin:0 0 6px">${E(c.code)} <span class="pill">${E(c.status)}</span>${c.hold?' '+HOLDP:''}</h3><p class="hint" style="margin:0">${E(typeLabel(c))} · Submitted ${when(c.created)}${pl?' · Setup v'+E(pl.v):''}</p></section>
+ <section><h3 style="margin:0 0 6px"><bdi>${E(c.code)}</bdi> <span class="pill">${E(c.status)}</span>${c.hold?' '+HOLDP:''}</h3><p class="hint" style="margin:0">${E(typeLabel(c))} · Submitted ${when(c.created)}${pl?' · Setup v'+E(pl.v):''}</p></section>
  ${dec}
  <div class="cp2"><section><h4>Doctor information</h4>${drows([['Name',d.name||f.dn],['Clinic / address',d.addr||f.da],['Phone',d.phone||f.dp],['Email',d.email||f.de]])||'<p class="hint">Not provided</p>'}</section>
  <section><h4>Patient information</h4>${S?drows([['Alignora code',c.code],['Name',f.pn],['Age',age?age+' years':''],['Gender',f.g]]):drows([['Name or reference',f.pn],['Gender',f.g],['Date of birth',f.pb?f.pb+(age?' ('+age+' years)':''):'']])}</section></div>
@@ -2098,7 +2126,7 @@ function casePage(c){const S=ROLE==='staff'&&!c._demo,pl=c.plan,f=c.form||{},d=c
  <section><h4>Treatment plan</h4><div class="chks" id="v3" style="margin-bottom:12px">${vbtn||'<span class="hint">Nothing to view in 3D yet.</span>'}</div>${vbtn?'<p class="hint">The 3D viewer opens on its own page and prepares all steps there.</p>':''}${pl?`<p class="hint">${pl.pdf?`<a data-dlp>Download plan report (PDF)</a> · `:''}Published ${when(pl.at)}.</p>`:'<p class="hint">The treatment plan will appear here when Alignora publishes it.</p>'}
  ${pl?repHTML(c):''}</section>
  ${S?`<div class="note">Staff tools (assign, documents, treatment plan, release) are in the <a href="#staff">Staff area</a>.</div>`:''}
- <section><h4>Messages</h4>${(c.msgs||[]).map(m=>`<div class="bub${m.w===(S?'staff':'doctor')?' me':''}"><small>${m.w==='staff'?'Alignora':'Doctor'} · ${when(m.at)}</small>${E(m.t)}</div>`).join('')||`<p class="hint nomsg">${S?'No messages yet.':'No messages yet. Write to Alignora below.'}</p>`}<div class="g" style="grid-template-columns:1fr auto;margin-top:10px"><input id="mi" autocomplete="off" enterkeyhint="send" maxlength="4000" placeholder="Write a message" aria-label="Message"><button class="btn sm" id="msb" data-a="msg" disabled aria-disabled="true">Send</button></div></section>
+ <section><h4>Messages</h4>${(c.msgs||[]).map(m=>`<div class="bub${m.w===(S?'staff':'doctor')?' me':''}"><small><bdi>${m.w==='staff'?'Alignora':'Doctor'}</bdi> · <bdi>${when(m.at)}</bdi></small>${E(m.t)}</div>`).join('')||`<p class="hint nomsg">${S?'No messages yet.':'No messages yet. Write to Alignora below.'}</p>`}<div class="g" style="grid-template-columns:1fr auto;margin-top:10px"><input id="mi" autocomplete="off" enterkeyhint="send" maxlength="4000" placeholder="Write a message" aria-label="Message"><button class="btn sm" id="msb" data-a="msg" disabled aria-disabled="true">Send</button></div></section>
  <section><h4>Records</h4>${recMiss(c,S)}${fl?`<div class="rgs">${fl}</div>`:'<p class="hint">No files</p>'}${f.cbl&&/^https?:\/\//i.test(f.cbl)?`<p style="margin:4px 0 10px"><b>CBCT link</b>: <a class="back" href="${E(f.cbl)}" target="_blank" rel="noopener noreferrer">open the CBCT</a> <small>(opens outside Alignora)</small></p>`:''}${archHTML(c,S)}${AS&&!c._demo?`<details id="ard"${AROPEN?' open':''}><summary>Add records</summary><div class="g"><label>Record type<select id="ars">${WS.map(s=>`<option value="${s.k}">${E(s.l)}</option>`).join('')}</select></label><label>Files<input type="file" id="arf" multiple accept="${WS[0].a}"></label></div><p class="hint" id="arh" style="margin:0 0 8px">${E(WS[0].h)}. A new upper, lower or bite scan replaces the current one, which moves to Archived records.</p><label>Note (optional)<input id="arn" autocomplete="off" maxlength="500" placeholder="${S?'e.g. Replaced the bite scan':'e.g. New lower occlusal photo as requested'}"></label><div style="margin-top:8px"><button class="btn sm" data-a="addrec">Add to this case</button> <span class="hint" id="arst" role="status"></span></div><div id="arup"></div><p class="hint" style="margin:8px 0 0">Files are added to this case; ${S?'the doctor':'Alignora'} gets a message. Up to about 20 MB per file.</p></details>`:''}</section>
  <section><details><summary>Full case form</summary><ul dir="ltr" lang="en" data-noi18n>${Object.entries(f).filter(([k,v])=>v!==''&&v!=null&&!(S&&(k==='pn'||k==='pb'))).map(([k,v])=>`<li><b>${E(k)}</b>: ${E([].concat(v).join(', '))}</li>`).join('')}</ul></details></section></div>`}
 function draw(){const b=document.getElementById('appbody');if(!b)return;const pill=document.getElementById('rolepill');pill.textContent={staff:'Alignora staff',doctor:'Doctor',guest:'Guest'}[ROLE];
@@ -2113,6 +2141,18 @@ function draw(){const b=document.getElementById('appbody');if(!b)return;const pi
  b.innerHTML=casePage(c);msgFx(b);
  if(ROLE==='doctor'&&c.status==='3D setup ready'&&c.plan&&!c.hold&&AUTO!==c._id){AUTO=c._id;cref(c).update({status:'Doctor review',log:log(c,'Doctor review')}).catch(()=>{})}}
 let AUTO=null;
+addEventListener('beforeprint',()=>{document.querySelectorAll('details').forEach(d=>{d.setAttribute('data-wasopen',d.open?'1':'0');d.open=true})});
+addEventListener('afterprint',()=>{document.querySelectorAll('details[data-wasopen]').forEach(d=>{d.open=d.getAttribute('data-wasopen')==='1';d.removeAttribute('data-wasopen')})});
+// the language changed: dates are formatted when a page is drawn, so draw the open demo, case or list page again, keeping typed text, open panels, focus and scroll
+window.relang=function(){const h=location.hash||'',dm=/^#demo/.test(h),b=document.getElementById(dm?'demobody':'appbody');if(!b||!b.innerHTML||(!dm&&ROLE!=='doctor'))return;if(!dm&&!/^#(app|c-[\w.-]+)?$/.test(h))return;
+ const ff=()=>[...b.querySelectorAll('input,textarea,select')],f0=ff(),vs=f0.map(x=>x.type==='checkbox'||x.type==='radio'?x.checked:x.value),ds=[...b.querySelectorAll('details')].map(x=>x.open),ae=document.activeElement,ai=f0.indexOf(ae),y=scrollY;
+ if(dm){DLAST='';ddraw()}else{LAST='';draw()}
+ const f1=ff(),d1=[...b.querySelectorAll('details')];
+ if(f1.length===f0.length)f1.forEach((x,i)=>{if(x.type==='file')return;if(x.type==='checkbox'||x.type==='radio')x.checked=vs[i];else if(x.value!==vs[i])x.value=vs[i]});
+ if(d1.length===ds.length)d1.forEach((x,i)=>{x.open=ds[i]});
+ if(ai>=0&&f1[ai])try{f1[ai].focus({preventScroll:true})}catch(e){}
+ const mb=b.querySelector('#mi'),sb=b.querySelector('#msb');if(mb&&sb){const on=!!mb.value.trim();sb.disabled=!on;sb.setAttribute('aria-disabled',on?'false':'true')}
+ scrollTo(0,y)};
 // ---- the viewer page: #view-<case>-plan | -scans | -draft. One viewer at a time, started only when this page is opened.
 let VP=null,VPK='';
 function vdraw(){const b=document.getElementById('vpage');if(!b)return;const m=/^#view-([\w.-]+)-(plan|scans|draft)$/.exec(location.hash||'');
@@ -2323,7 +2363,7 @@ const REC_EV=['Records added','Record archived','Record restored','Removal reque
 const slotL=k=>(SLOTS.find(s=>s.k===k)||{l:k}).l;
 const rxRow=(act,lbl,ph)=>`<div class="g rx"><input id="rxw" autocomplete="off" maxlength="500" placeholder="${ph}" aria-label="Reason"><button class="btn sm" data-a="${act}">${lbl}</button><button class="btn ghost sm" data-a="rxno">Cancel</button></div>`;
 function recItem(s,o,i,S){const on=RX&&RX.k===s.k&&RX.i===i;
- return`<li class="rf">${fico(o.name)}<a data-dl="${s.k}:${i}">${E(o.name)}</a> <small>${(o.size/1048576).toFixed(1)} MB</small> ${S?`<button type="button" class="lnk" data-a="arc" data-x="${s.k}:${i}">Archive</button>`:`<button type="button" class="lnk" data-a="rq" data-x="${s.k}:${i}">Request removal</button>`}
+ return`<li class="rf">${fico(o.name)}<a data-dl="${s.k}:${i}" dir="auto">${E(o.name)}</a> <small>${(o.size/1048576).toFixed(1)} MB</small> ${S?`<button type="button" class="lnk" data-a="arc" data-x="${s.k}:${i}">Archive</button>`:`<button type="button" class="lnk" data-a="rq" data-x="${s.k}:${i}">Request removal</button>`}
  ${on&&RX.a==='arc'?rxRow('arcok','Archive','Reason, e.g. replaced by a rescan'):''}${on&&RX.a==='rq'?rxRow('rqok','Send request','Why should Alignora remove it?'):''}</li>`}
 function archHTML(c,S){const A=c.arch||[];if(!A.length)return'';
  return`<details class="arch"${RX&&RX.a==='del'?' open':''}><summary>Archived records (${A.length})</summary><ul class="rl">${A.map((x,j)=>{const on=RX&&RX.a==='del'&&RX.i===j;
@@ -2679,10 +2719,10 @@ const AR={"Skip to content":"انتقل إلى المحتوى",
  "Account settings":"إعدادات الحساب",
  "Alignora home":"الصفحة الرئيسية لAlignora",
  "Main":"القائمة الرئيسية",
- "Alignora DDS, Alignora Digital Dental Services":"Alignora DDS للخدمات الرقمية لطب الأسنان",
+ "Alignora DDS, Alignora Digital Dental Services":"\u2068Alignora DDS\u2069 للخدمات الرقمية لطب الأسنان",
  "Fifth Settlement, Cairo":"التجمع الخامس، القاهرة",
  // home
- "Alignora Digital Dental Services":"Alignora للخدمات الرقمية لطب الأسنان",
+ "Alignora Digital Dental Services":"\u2068Alignora\u2069 للخدمات الرقمية لطب الأسنان",
  "Clear aligners, planned and made for your patients.":"تقويم شفاف يُخطَّط ويُصنَّع لمرضاك.",
  "Send your records online, review the 3D setup and approve it. We plan, manufacture and deliver to your clinic.":"أرسل سجلات الحالة عبر الموقع، وراجع التصميم ثلاثي الأبعاد واعتمده. نحن نخطّط ونصنّع ونسلّم إلى عيادتك.",
  "Request doctor access":"اطلب حساب طبيب",
@@ -3244,7 +3284,8 @@ const ARD={
 // ART: the Arabic for a piece of a larger text (a status, a record name, a reason), or the piece itself when it has none.
 const ART=s=>{if(AR[s]!=null)return AR[s];if(ARD[s]!=null)return ARD[s];for(const[re,f]of ARX){const m=re.exec(s);if(m)return f(m)}return s};
 // ARPK: the package line, e.g. "Lite, EGP 11,000 (9 aligners in the larger arch)". Package names stay in Latin letters.
-const ARPK=s=>{const m=/^(Lite|Core|Complete|Quoted per case)(?:, EGP ([\d,]+))? \((\d+) aligners(, single arch| in the larger arch)\)$/.exec(s);return m?(m[1]==='Quoted per case'?'تُسعَّر حسب الحالة':m[1])+(m[2]?'، '+m[2]+' جنيه':'')+' ('+m[3]+(+m[3]>=3&&+m[3]<=10?' مصففات':' مصففًا')+(m[4]===', single arch'?'، فك واحد':' في الفك الأكبر')+')':s};
+const ISO=s=>'\u2068'+s+'\u2069';
+const ARPK=s=>{const m=/^(Lite|Core|Complete|Quoted per case)(?:, EGP ([\d,]+))? \((\d+) aligners(, single arch| in the larger arch)\)$/.exec(s);return m?(m[1]==='Quoted per case'?'تُسعَّر حسب الحالة':ISO(m[1]))+(m[2]?'، '+ISO(m[2])+' جنيه':'')+' ('+m[3]+(+m[3]>=3&&+m[3]<=10?' مصففات':' مصففًا')+(m[4]===', single arch'?'، فك واحد':' في الفك الأكبر')+')':s};
 const ARX=[[/^Example: (.+)$/,m=>'مثال: '+ART(m[1])],
  [/^(Do not move|Avoid attachments|Extract before treatment) ([UL]) (\d+)$/,m=>ART(m[1])+' ('+(m[2]==='U'?'علوي':'سفلي')+') '+m[3]],
  [/^(.+): (please tick this box|please choose one|please fill this in|enter a full link starting with https:\/\/|check the format)$/,m=>ART(m[1])+': '+ART(m[2])],
@@ -3271,25 +3312,25 @@ const ARX=[[/^Example: (.+)$/,m=>'مثال: '+ART(m[1])],
  [/^Submit without (that file|those (\d+) files)$/,m=>'إرسال بدون '+(m[2]?'هذه الملفات ('+m[2]+')':'هذا الملف')],
  [/^Search by case ID, (patient or branch|doctor or patient)$/,m=>'ابحث برقم الحالة أو '+(m[1]==='patient or branch'?'المريض أو الفرع':'الطبيب أو المريض')],
  [/^· ([^·]+) · ([^·]+)$/,m=>'· '+ART(m[1])+' · '+ART(m[2])],
- [/^(.+?) · Submitted (.+?)( · Setup v(\S+))?$/,m=>ART(m[1])+' · أُرسلت '+m[2]+(m[4]?' · التصميم v'+m[4]:'')],
+ [/^(.+?) · Submitted (.+?)( · Setup v(\S+))?$/,m=>ART(m[1])+' · أُرسلت '+ISO(m[2])+(m[4]?' · التصميم '+ISO('v'+m[4]):'')],
  [/^Your decision on setup version (\S+)$/,m=>'قرارك بشأن النسخة '+m[1]+' من التصميم'],
- [/^Open the 3D viewer \(setup v(\S+)\)$/,m=>'فتح العارض ثلاثي الأبعاد (التصميم v'+m[1]+')'],
+ [/^Open the 3D viewer \(setup v(\S+)\)$/,m=>'فتح العارض ثلاثي الأبعاد (التصميم '+ISO('v'+m[1])+')'],
  [/^I reviewed the 3D setup \(version (\S+)\)$/,m=>'راجعت التصميم ثلاثي الأبعاد (النسخة '+m[1]+')'],
  [/^You approved setup version (\S+)$/,m=>'اعتمدت النسخة '+m[1]+' من التصميم'],
  [/^((?:Lite|Core|Complete|Quoted per case)[^.]*\))$/,m=>ARPK(m[1])],
  [/^((?:Lite|Core|Complete|Quoted per case)[^.]*\))\. Your EGP 500 down payment is deducted; the rest is paid at delivery\.$/,m=>ARPK(m[1])+'. يُخصم المقدَّم البالغ 500 جنيه، ويُدفع الباقي عند التسليم.'],
- [/^Approved (.+?)\.(?: Package: (.+?)\.)? Alignora manufactures from this version; you can follow each step under Case version & progress\.$/,m=>'تم الاعتماد: '+m[1]+'.'+(m[2]?' الباقة: '+ARPK(m[2])+'.':'')+' تصنّع Alignora من هذه النسخة، ويمكنك متابعة كل خطوة في قسم «نسخة الحالة وسير العمل».'],
+ [/^Approved (.+?)\.(?: Package: (.+?)\.)? Alignora manufactures from this version; you can follow each step under Case version & progress\.$/,m=>'تم الاعتماد: '+ISO(m[1])+'.'+(m[2]?' الباقة: '+ARPK(m[2])+'.':'')+' تصنّع Alignora من هذه النسخة، ويمكنك متابعة كل خطوة في قسم «نسخة الحالة وسير العمل».'],
  [/^(\d{4}-\d\d-\d\d) \((\d+) years\)$/,m=>m[1]+' ('+m[2]+' سنة)'],
  [/^(Centered|Shifted right|Shifted left) ([\d.]+) mm$/,m=>ART(m[1])+' '+m[2]+' مم'],
- [/^Current setup: version (\S+), released (.+)$/,m=>'التصميم الحالي: النسخة '+m[1]+'، صدرت في '+m[2]],
+ [/^Current setup: version (\S+), released (.+)$/,m=>'التصميم الحالي: النسخة '+m[1]+'، صدرت في '+ISO(m[2])],
  [/^Setup version (\S+) released$/,m=>'صدرت النسخة '+m[1]+' من التصميم'],
  [/^Revision requested on version (\S+)$/,m=>'طُلب تعديل على النسخة '+m[1]],
  [/^Version (\S+) approved for manufacturing$/,m=>'اعتُمدت النسخة '+m[1]+' للتصنيع'],
  [/^Reason: (.*?)(?:\. Note: ([\s\S]*))?$/,m=>'السبب: '+ART(m[1])+(m[2]?'. ملاحظة: '+m[2]:'')],
- [/^(.+) · by (Alignora|the doctor)$/,m=>m[1]+' · بواسطة '+(m[2]==='Alignora'?'Alignora':'الطبيب')],
+ [/^(.+) · by (Alignora|the doctor)$/,m=>ISO(m[1])+' · بواسطة '+(m[2]==='Alignora'?ISO('Alignora'):'الطبيب')],
  [/^(Alignora|Doctor) · (.+)$/,m=>(m[1]==='Doctor'?'الطبيب':'Alignora')+' · '+m[2]],
  [/^Parent case: (.+)$/,m=>'الحالة الأصلية: '+m[1]],
- [/^(· )?Published (.+)\.$/,m=>(m[1]||'')+'نُشرت في '+m[2]+'.'],
+ [/^(· )?Published (.+)\.$/,m=>(m[1]||'')+'نُشرت في '+ISO(m[2])+'.'],
  [/^(.+)\. Please add them below with Add records; planning may wait until they arrive\.$/,m=>m[1].split(', ').map(ART).join('، ')+'. من فضلك أضفها من «إضافة سجلات» بالأسفل؛ قد ينتظر التخطيط حتى تصل.'],
  [/^Archived records \((\d+)\)$/,m=>'السجلات المؤرشفة ('+m[1]+')'],
  [/^archived (.+?) by (.+?)( · .*)?$/,m=>'أُرشف في '+m[1]+' بواسطة '+m[2]+(m[3]||'')],
@@ -3316,7 +3357,8 @@ const I18N=(()=>{const ATT=['placeholder','aria-label','title','alt'],TN=new Wea
   for(let n=w.nextNode();n;n=w.nextNode()){if(n.nodeType===1)attrs(n);else if(!n.parentElement||n.parentElement.tagName!=='TEXTAREA')node(n)}
   if(mo)mo.takeRecords()}
  const later=()=>{if(!tm)tm=setTimeout(()=>{tm=0;apply()},30)};
- function set(l){lang=l==='ar'?'ar':'en';const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';try{localStorage.setItem('al-lang',lang)}catch(e){}
+ function set(l){const was=lang;lang=l==='ar'?'ar':'en';const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';try{localStorage.setItem('al-lang',lang)}catch(e){}
+  if(was!==lang){try{window.relang&&window.relang()}catch(e){}}
   apply();for(const id of['langb','langn']){const b=document.getElementById(id);if(b){b.textContent=lang==='ar'?'English':'العربية';b.lang=lang==='ar'?'en':'ar'}}
   // while Arabic is on, text the page adds later (record tabs, form messages, the account badge) is translated as it appears
   if(lang==='ar'&&!mo&&window.MutationObserver){mo=new MutationObserver(rs=>{if(rs.some(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;return t&&!t.closest('[data-noi18n]')}))later()});mo.observe(document.body,{childList:true,subtree:true,characterData:true})}
