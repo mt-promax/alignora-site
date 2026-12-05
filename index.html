@@ -22,7 +22,9 @@
      internal/_log/up/<anything>  -> a new line in upload_log
      a stored file                -> the private file store "records", at <owner uid>/<random name>; its id is that path with ~ for /
    Who is staff: a signed-in person with a row in the staff table. Everyone else who is signed in is a doctor.
-   Sign-in: a 6-digit code sent by email, typed into the site. Only accounts that already exist can sign in (an admin invites
+   Sign-in: a code sent by email, typed into the site; then, for an account that turned the second step on, a code from an
+   authenticator app (supabase/migrations/0009_second_step.sql). A browser left unused for 30 days (7 for staff) is signed out.
+   Only accounts that already exist can sign in (an admin invites
    people); nobody can sign up alone. A code is used, not only a link, because many mail systems (university and company
    mail in particular) open every link in a message to scan it, which uses up a one-time sign-in link before the person sees
    it. The link in the email still works where nothing scans it. */
@@ -103,6 +105,12 @@
   const downloads = { async save(o) { const b = o.data instanceof Blob ? o.data : new Blob([o.data]), a = document.createElement('a'), url = URL.createObjectURL(b); a.href = url; a.download = o.filename || 'download'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); } };
 
   // ---------- who is signed in
+  const totpOf = l => ((l && l.data && l.data.all) || []).find(x => x.factor_type === 'totp' && x.status === 'verified') || null;
+  // true when this account has the second step and this session has not passed it yet
+  const needs2 = async () => { try { await ready; if (!uid()) return false; const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); return !!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2'; } catch (e) { return false; } };
+  // A browser left unused for a long time is signed out: 30 days, 7 for staff. Kept in this browser, because Supabase's own
+  // session limits need its paid plan; it protects a forgotten clinic computer, not a stolen sign-in.
+  const SEEN = 'al-seen', seen = () => { try { if (uid()) localStorage.setItem(SEEN, String(Date.now())); } catch (e) {} };
   const user = {
     async id() { await ready; return uid(); },
     async isOwner() { return false; },                       // there is no page owner here; the admin is a staff role
@@ -115,6 +123,18 @@
     async requestDone(id, status) { const { error } = await sb.from('access_requests').update({ status, by_uid: uid(), done_at: new Date().toISOString() }).eq('id', id); fail(error, 'Could not save the answer'); },
     // An admin invites a person: the server function "invite" (supabase/functions/invite) makes the account and sends the email.
     async invite(email) { const { data, error } = await sb.functions.invoke('invite', { body: { email } }); if (error) { let m = ''; try { m = (await error.context.json()).error; } catch (e) { m = ''; } throw new Error(m || 'The invitation could not be sent.'); } return data; },
+    // The second step for sign-in: a code from an authenticator app, on top of the emailed code. The database enforces it
+    // (migration 0009); this only sets it up. state(): is it on, and has this session passed it.
+    mfa: {
+      async state() { await ready; if (!uid()) return { on: false }; const [l, a] = await Promise.all([sb.auth.mfa.listFactors(), sb.auth.mfa.getAuthenticatorAssuranceLevel()]); const f = totpOf(l); return { on: !!f, id: f ? f.id : null, passed: !!(a.data && a.data.currentLevel === 'aal2') }; },
+      // start(): a new authenticator to scan (attempts that were never finished are cleared first); finish(): the first code from the app turns it on
+      async start() { const l = await sb.auth.mfa.listFactors(); for (const x of ((l.data && l.data.all) || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: x.id }); const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: 'Alignora', friendlyName: 'Authenticator ' + rnd() }); fail(error, 'Could not start the setup'); const q = String(data.totp.qr_code || ''), m = /^data:image\/svg\+xml;utf-8,([\s\S]*)$/.exec(q); return { id: data.id, qr: m ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m[1]) : q, secret: data.totp.secret }; },
+      async finish(id, code) { const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: id, code: String(code).replace(/\D/g, '') }); if (error) throw new Error('That code is not right. Check the app and try again.'); STAFFFOR = ''; },
+      async remove(id) { const { error } = await sb.auth.mfa.unenroll({ factorId: id }); fail(error, 'Could not turn the second step off'); },
+      // for admins: which accounts have it, and resetting it for someone who lost their phone
+      async who() { const { data, error } = await sb.rpc('second_steps'); return error ? [] : (data || []).map(r => r.uid); },
+      async reset(u) { const { error } = await sb.rpc('reset_second_step', { p: u }); fail(error, 'Could not reset the second step'); }
+    },
     async profiles(ids) { ids = (ids || []).filter(x => UUID.test(x)); if (!ids.length) return {}; const { data, error } = await sb.rpc('user_emails', { ids }); const o = {}; if (!error) (data || []).forEach(r => { o[r.id] = { id: r.id, name: r.email, email: r.email }; }); return o; }
   };
   window.claude = { use: async k => ({ user, db, assets, downloads })[k] };
@@ -124,23 +144,34 @@
 
   // ---------- signing in and out
   // A button in the header: "Sign in" opens a small box that asks for the email and sends the link; "Sign out" ends the session.
-  const T = { in: 'Sign in', out: 'Sign out', title: 'Sign in to Alignora', help: 'Enter the email address Alignora invited. We email you a code (digits only); type it here to sign in. There is no password.', email: 'Email address', send: 'Email me the code', sent: 'We sent a code to that address. It works for 10 minutes. It can take a minute; check the junk folder too. Type the code below.', code: 'Code from the email', go: 'Sign in', wrong: 'That code is not right or has expired. Check it, or ask for a new code.', none: 'This address has no Alignora account. Ask Alignora for access first (Request access).', bad: 'The link could not be sent. Wait a minute and try again.', close: 'Close' };
+  const T = { in: 'Sign in', out: 'Sign out', title: 'Sign in to Alignora', help: 'Enter the email address Alignora invited. We email you a code (digits only); type it here to sign in. There is no password.', email: 'Email address', send: 'Email me the code', sent: 'We sent a code to that address. It works for 10 minutes. It can take a minute; check the junk folder too. Type the code below.', code: 'Code from the email', go: 'Sign in', title2: 'One more step', help2: 'This account has a second step. Open the authenticator app on your phone and type the 6-digit code it shows for Alignora.', code2: 'Code from the authenticator app', go2: 'Confirm', wrong2: 'That code is not right. Check the app and try again.', wrong: 'That code is not right or has expired. Check it, or ask for a new code.', none: 'This address has no Alignora account. Ask Alignora for access first (Request access).', bad: 'The link could not be sent. Wait a minute and try again.', close: 'Close' };
   function ui() { if (document.getElementById('sbtn')) return; const ac = document.getElementById('acct'); if (!ac) return;
     const css = document.createElement('style'); css.textContent = '#sbtn{white-space:nowrap}.hb #sbtn{display:inline-block!important}#sdlg{border:1px solid var(--line);border-radius:14px;padding:22px;max-width:min(420px,calc(100vw - 32px));background:var(--surface,#fff);color:var(--ink,#1b2530)}#sdlg::backdrop{background:rgba(0,0,0,.5)}#sdlg h3{margin:0 0 8px}#sdlg input{width:100%;box-sizing:border-box;margin:6px 0 12px}#scodew{margin-top:14px}#scode{letter-spacing:.3em;font-size:20px}#sdlg p[role=status]{font-weight:600;margin:12px 0 0}'; document.head.appendChild(css);
     const b = document.createElement('button'); b.type = 'button'; b.id = 'sbtn'; b.className = 'btn ghost sm'; ac.parentElement.insertBefore(b, ac);
     const d = document.createElement('dialog'); d.id = 'sdlg'; d.setAttribute('aria-labelledby', 'sdlgt');
-    d.innerHTML = `<form method="dialog" id="sfrm" novalidate><h3 id="sdlgt">${T.title}</h3><p class="hint">${T.help}</p><label for="seml">${T.email}</label><input id="seml" type="email" autocomplete="email" required><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="ssend" value="send">${T.send}</button><button class="btn ghost sm" type="button" id="scls">${T.close}</button></div><p role="status" id="smsg" hidden></p><div id="scodew" hidden><label for="scode">${T.code}</label><input id="scode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"><button class="btn sm" type="button" id="sgo">${T.go}</button></div></form>`; document.body.appendChild(d);
+    d.innerHTML = `<form method="dialog" id="sfrm" novalidate><h3 id="sdlgt">${T.title}</h3><div id="s1w"><p class="hint">${T.help}</p><label for="seml">${T.email}</label><input id="seml" type="email" autocomplete="email" required><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="ssend" value="send">${T.send}</button><button class="btn ghost sm" type="button" id="scls">${T.close}</button></div><div id="scodew" hidden><label for="scode">${T.code}</label><input id="scode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"><button class="btn sm" type="button" id="sgo">${T.go}</button></div></div><div id="s2w" hidden><p class="hint">${T.help2}</p><label for="s2c">${T.code2}</label><input id="s2c" inputmode="numeric" autocomplete="one-time-code" maxlength="8"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="s2go">${T.go2}</button><button class="btn ghost sm" type="button" id="s2out">${T.out}</button></div></div><p role="status" id="smsg" hidden></p></form>`; document.body.appendChild(d);
     const $ = id => document.getElementById(id), say = m => { $('smsg').textContent = m; $('smsg').hidden = false; };
-    b.addEventListener('click', async () => { if (uid()) { b.disabled = true; await sb.auth.signOut(); b.disabled = false; return; } $('smsg').hidden = true; $('scodew').hidden = true; $('scode').value = ''; if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('seml').focus(); });
+    const open = () => { if (d.open) return; if (d.showModal) d.showModal(); else d.setAttribute('open', ''); };
+    // step(1): the email and its code; step(2): the code from the authenticator app
+    const step = n => { $('s1w').hidden = n !== 1; $('s2w').hidden = n !== 2; $('sdlgt').textContent = n === 2 ? T.title2 : T.title; $('smsg').hidden = true; if (n === 2) { $('s2c').value = ''; open(); $('s2c').focus(); } };
+    b.addEventListener('click', async () => { if (uid()) { b.disabled = true; await sb.auth.signOut(); b.disabled = false; return; } step(1); $('scodew').hidden = true; $('scode').value = ''; open(); $('seml').focus(); });
     $('scls').addEventListener('click', () => d.close());
     $('sfrm').addEventListener('submit', async e => { e.preventDefault(); const em = $('seml').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) { say(T.email + ': ' + em); $('seml').focus(); return; } $('ssend').disabled = true;
       const { error } = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } }); $('ssend').disabled = false;
       say(!error ? T.sent : /not allowed|not found|signups/i.test(error.message || '') ? T.none : T.bad); if (!error) { $('scodew').hidden = false; $('scode').focus(); } });
-    const go = async () => { const em = $('seml').value.trim(), tk = $('scode').value.replace(/\D/g, ''); if (tk.length < 6) { say(T.wrong); $('scode').focus(); return; } $('sgo').disabled = true; const { error } = await sb.auth.verifyOtp({ email: em, token: tk, type: 'email' }); $('sgo').disabled = false; if (error) { say(T.wrong); $('scode').focus(); } else d.close(); };
+    const go = async () => { const em = $('seml').value.trim(), tk = $('scode').value.replace(/\D/g, ''); if (tk.length < 6) { say(T.wrong); $('scode').focus(); return; } $('sgo').disabled = true; const { error } = await sb.auth.verifyOtp({ email: em, token: tk, type: 'email' }); $('sgo').disabled = false; if (error) { say(T.wrong); $('scode').focus(); return; } seen(); if (await needs2()) step(2); else d.close(); };
+    const go2 = async () => { const c = $('s2c').value.replace(/\D/g, ''); if (c.length !== 6) { say(T.wrong2); $('s2c').focus(); return; } $('s2go').disabled = true; let bad = true; try { const f = totpOf(await sb.auth.mfa.listFactors()); if (f) bad = !!(await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: c })).error; } catch (e) { bad = true; } $('s2go').disabled = false;
+      if (bad) { say(T.wrong2); $('s2c').focus(); return; } d.close(); STAFFFOR = ''; if (typeof window.boot === 'function') window.boot(); };
+    $('s2go').addEventListener('click', go2); $('s2c').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go2(); } });
+    $('s2out').addEventListener('click', async () => { d.close(); await sb.auth.signOut(); });
+    // a browser that is still signed in with the emailed code only (the box was closed before the second step) is asked again
+    needs2().then(n => { if (n) step(2); });
     $('sgo').addEventListener('click', go); $('scode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     label(); }
   function label() { const b = document.getElementById('sbtn'); if (b) b.textContent = uid() ? T.out : T.in; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
+  ready.then(async () => { if (!uid()) return; let last = 0; try { last = +localStorage.getItem(SEEN) || 0; } catch (e) {} const days = (await staffRow()) ? 7 : 30; if (last && Date.now() - last > days * 864e5) { await sb.auth.signOut(); return; } seen(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) seen(); }); setInterval(seen, 36e5);
   // when someone signs in or out the page starts again as that person (boot is the page's own start function)
   sb.auth.onAuthStateChange((ev, s) => { const was = uid(); SES = s; STAFFFOR = ''; label(); if (was !== uid() && (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT')) setTimeout(() => { if (typeof window.boot === 'function') window.boot(); }, 0); });
 })();
@@ -1810,7 +1841,7 @@ async function boot(){try{if(window.claude&&claude.use){USR=await claude.use('us
 // Staff can look at the site as a doctor: their own doctor account ("self") or one of the fake test doctors. Everything then
 // runs exactly as for a doctor (same pages, same writes), until they switch back. The choice is remembered on this device.
 async function setRole(as){as=REAL==='staff'&&(as==='self'||/^test-/.test(as||''))?as:'';
- SUBS.forEach(u=>{try{typeof u==='function'&&u()}catch(e){}});SUBS=[];CASES={};Object.keys(INT).forEach(k=>delete INT[k]);Object.keys(KN).forEach(k=>delete KN[k]);Object.keys(INTOK).forEach(k=>delete INTOK[k]);SEL=null;LAST='';SLAST='';
+ MFA=null;MFAE=null;SUBS.forEach(u=>{try{typeof u==='function'&&u()}catch(e){}});SUBS=[];CASES={};Object.keys(INT).forEach(k=>delete INT[k]);Object.keys(KN).forEach(k=>delete KN[k]);Object.keys(INTOK).forEach(k=>delete INTOK[k]);SEL=null;LAST='';SLAST='';
  VU=as?(as==='self'?UID:as):null;ROLE=VU?'doctor':REAL;try{localStorage.setItem('al-viewas',as)}catch(e){}
  DOC=null;if(ROLE==='doctor')try{DOC=(await DB.doc('doctors/'+DU()).get()).data()||null}catch(e){DOC=null}
  document.body.dataset.role=ROLE;vasDraw();route();badge();fillWizard();start()}
@@ -1857,6 +1888,13 @@ function fillWizard(){if(ROLE!=='doctor'||!DOC)return;const f=document.getElemen
  setv('dn',DOC.name);setv('de',DOC.email);setv('dp',DOC.phone);setv('da',DOC.addr);
  const br=document.getElementById('brsel'),lb=document.getElementById('brl'),B=DOC.branches||[];if(br&&lb){lb.hidden=!B.length;br.innerHTML='<option value="">Choose a branch</option>'+B.map((x,i)=>`<option value="${E(x.n)}" data-i="${i}">${E(x.n)}</option>`).join('')}}
 document.addEventListener('change',e=>{if(e.target.id!=='brsel')return;const o=e.target.selectedOptions[0],B=(DOC&&DOC.branches)||[],x=o&&o.dataset.i!=null?B[+o.dataset.i]:null,f=document.getElementById('cf');if(x&&f){if(x.a)f.elements.da.value=x.a;if(x.p)f.elements.dp.value=x.p}});
+// The second step for sign-in (real website only: USR.mfa). MFA: {on, id, passed} once loaded; MFAE: a setup in progress {id, qr, secret}.
+let MFA=null,MFAE=null,MFAL=0,MFAW=[];
+async function mfaLoad(){if(!USR||!USR.mfa||MFAL)return;MFAL=1;try{MFA=await USR.mfa.state()}catch(e){MFA={on:false}}MFAL=0;accDraw();SLAST='';sdraw()}
+function mfaHTML(S){if(!MFA){mfaLoad();return'<p class="hint" style="margin:0">Checking…</p>'}
+ if(MFAE)return`<p style="margin:0">1. Open an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or a similar one) and scan this picture with it.</p><img src="${E(MFAE.qr)}" alt="Picture to scan with the authenticator app" width="190" height="190" style="background:#fff;padding:8px;border-radius:8px"><p class="hint" style="margin:0">Cannot scan it? Type this key into the app instead: <code dir="ltr" style="user-select:all;word-break:break-all">${E(MFAE.secret)}</code></p><div class="g"><label>2. Type the 6-digit code the app shows<input id="mfac" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label></div><div class="chks"><button class="btn sm" data-ac="mfaok">Turn on</button><button class="btn ghost sm" data-ac="mfano">Cancel</button></div>`;
+ if(MFA.on)return`<p style="margin:0"><span class="pill">On</span> Each new sign-in asks for a code from your authenticator app, after the emailed code.</p><p class="hint" style="margin:0">Lost the phone or changed it? Ask an Alignora admin to reset the second step, then set it up again.</p><div><button class="btn ghost sm" data-ac="mfaoff">Turn off</button></div>`;
+ return`<p class="hint" style="margin:0">Adds a code from an authenticator app on your phone to the emailed code. Someone who gets into your mailbox still cannot open your account.${S?' Alignora asks every staff member to turn this on.':''}</p><div><button class="btn sm" data-ac="mfaon">Set up</button></div>`}
 function accDraw(){const b=document.getElementById('accbody');if(!b)return;
  if(ROLE==='guest'){b.innerHTML='<div class="card"><h3>Not signed in</h3><p>Open this page while signed in to the account Alignora invited. New clinic? <a href="#register">Request doctor access</a>.</p></div>';return}
  if(BUSY&&b.innerHTML)return;const D=DOC||{},S=ROLE==='staff',th=themeGet(),ph=S?(me()||{}).photo:D.photo,B=D.branches||[],pd=D.pend;
@@ -1871,6 +1909,7 @@ function accDraw(){const b=document.getElementById('accbody');if(!b)return;
   <div class="chks"><button class="btn ghost sm" data-ac="bradd">Add a branch</button><button class="btn sm" data-ac="branches">Save branches</button></div></fieldset>
  <fieldset class="fs"><legend>Treatment and protocol preferences</legend><p class="hint" style="margin:0">Your standing preferences. They appear under Special requests on every case you submit.</p>
   <textarea id="acpf" rows="4" placeholder="e.g. Maximum IPR 0.3 mm per contact; no attachments on lower incisors; change aligners every 10 days; Aligner No. 0 always">${E(D.prefs||'')}</textarea><div><button class="btn sm" data-ac="prefs">Save preferences</button></div></fieldset>`}
+ ${USR&&USR.mfa?`<fieldset class="fs"><legend>Second step for sign-in</legend>${mfaHTML(S)}</fieldset>`:''}
  <fieldset class="fs"><legend>Sign-in and password</legend><p class="hint" style="margin:0">${window.ALIGNORA_BACKEND?'You sign in with a code that Alignora emails to you'+(ME&&ME.email?' at '+E(ME.email):'')+'. There is no password. To change the sign-in address, write to Alignora.':'You sign in with your claude.ai account'+(ME&&ME.email?' ('+E(ME.email)+')':'')+', so the sign-in email and password are changed there. When Alignora moves to its own server, sign-in will use Google and these settings will move here.'}</p></fieldset></div>`}
 async function saveDoc(p,msg){DOC=Object.assign({},DOC||{},p);await DB.doc('doctors/'+DU()).set(DOC);badge();fillWizard();accDraw();if(msg)toast(msg,1)}
 const brRead=()=>[...document.querySelectorAll('[id^=brn]')].map(x=>{const i=x.id.slice(3);return{n:x.value.trim(),a:document.getElementById('bra'+i).value.trim(),p:document.getElementById('brp'+i).value.trim()}});
@@ -1886,13 +1925,17 @@ const brRead=()=>[...document.querySelectorAll('[id^=brn]')].map(x=>{const i=x.i
    else if(a==='bradd'){const B=brRead();B.push({n:'',a:'',p:''});DOC=Object.assign({},DOC||{},{branches:B});accDraw()}
    else if(a==='brdel'){const B=brRead();B.splice(+t.dataset.i,1);await saveDoc({branches:B},'Branch removed.')}
    else if(a==='branches'){const B=brRead().filter(x=>x.n);await saveDoc({branches:B},'Branches saved.')}
-   else if(a==='prefs')await saveDoc({prefs:$('acpf').value.trim()},'Preferences saved. They will appear on your next cases.')}
+   else if(a==='prefs')await saveDoc({prefs:$('acpf').value.trim()},'Preferences saved. They will appear on your next cases.')
+   else if(a==='mfaon'){t.disabled=true;MFAE=await USR.mfa.start();accDraw();return}
+   else if(a==='mfano'){MFAE=null;accDraw();return}
+   else if(a==='mfaok'){const c=$('mfac').value.replace(/\D/g,'');if(c.length!==6){toast('Type the 6-digit code from the app.');$('mfac').focus();return}t.disabled=true;await USR.mfa.finish(MFAE.id,c);MFAE=null;MFA=null;accDraw();toast('The second step is on.',1);return}
+   else if(a==='mfaoff'){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Press again to turn it off';return}t.disabled=true;await USR.mfa.remove(MFA.id);MFA=null;accDraw();toast('The second step is off.',1);return}}
   catch(err){BUSY=0;toast('Could not save: '+(err.message||err.code||'error'))}t.disabled=false})}
 /* ---- staff: contact changes to confirm, and the team (admin only) ---- */
 /* ---- contact form: a signed-in visitor's messages are kept in inbox/{their id} (one document per sender); staff read them under "Website messages" ---- */
 let INBOX={},FBOX={},ARQ=[],ARQT=0;const FBT=window.ALIGNORA_BACKEND?'feedback':'inbox'; // on the real website feedback reports have their own place, read by admins only
 // Requests from the Request access form (real website, admins only): loaded when the Staff area is drawn, at most once a minute.
-async function arqLoad(force){if(!USR||!USR.requests||!isAdm()||(!force&&Date.now()-ARQT<6e4))return;ARQT=Date.now();let L=[];try{L=await USR.requests()}catch(e){return}if(JSON.stringify(L)!==JSON.stringify(ARQ)){ARQ=L;SLAST='';sdraw()}}
+async function arqLoad(force){if(!USR||!USR.requests||!isAdm()||(!force&&Date.now()-ARQT<6e4))return;ARQT=Date.now();let L=[],W=MFAW;try{L=await USR.requests();if(USR.mfa)W=await USR.mfa.who()}catch(e){return}if(JSON.stringify([L,W])!==JSON.stringify([ARQ,MFAW])){ARQ=L;MFAW=W;SLAST='';sdraw()}}
 window.sendContact=async(n,e,t)=>{if(!DB||!UID||REAL==='guest')return false;
  try{const r=DB.doc('inbox/'+UID),o=(await r.get()).data()||{};await r.set({msgs:(o.msgs||[]).concat({n:String(n).slice(0,120),e:String(e).slice(0,200),t:String(t).slice(0,4000),at:Date.now()}).slice(-40)});return true}catch(x){return false}};
 function inboxHTML(){const L=[];Object.keys(INBOX).forEach(u=>((INBOX[u]||{}).msgs||[]).forEach(m=>{if(m.k!=='fb'||isAdm())L.push({u,m,b:'inbox'})}));if(isAdm())Object.keys(FBOX).forEach(u=>((FBOX[u]||{}).msgs||[]).forEach(m=>L.push({u,m,b:FBT})));if(!L.length)return''; // feedback reports are for admins only
@@ -1903,7 +1946,7 @@ function pendHTML(){const P=Object.keys(DOCS).filter(k=>DOCS[k]&&DOCS[k].pend);i
 let TS=[],REQ={},PROF={},REQD=0; // TS: people found by the admin's search; REQ: people with edit access waiting for a staff profile (ids only), PROF: their names
 function teamHTML(){const ks=Object.keys(STAFF);
  return`<details class="fs" style="margin-bottom:18px"${SOPEN.team?' open':''}><summary><b>Team</b> <span class="hint">(admin only) · ${ks.length} staff${ARQ.length?' · '+ARQ.length+' access request'+(ARQ.length>1?'s':'')+' waiting':''}</span></summary>
- <div class="tbw"><table class="ctab"><thead><tr><th>Name</th><th>Role</th><th></th></tr></thead><tbody>${ks.map(k=>`<tr><td><input id="tn_${E(k)}" value="${E(STAFF[k].name||'')}" aria-label="Name"></td><td><select id="tr_${E(k)}">${opt(ROLES,STAFF[k].role)}</select></td><td><button class="btn sm" data-s="tsave" data-u="${E(k)}">Save</button>${k===UID?'':` <button class="btn ghost sm" data-s="tdel" data-u="${E(k)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
+ <div class="tbw"><table class="ctab"><thead><tr><th>Name</th><th>Role</th><th></th></tr></thead><tbody>${ks.map(k=>`<tr><td><input id="tn_${E(k)}" value="${E(STAFF[k].name||'')}" aria-label="Name"></td><td><select id="tr_${E(k)}">${opt(ROLES,STAFF[k].role)}</select></td><td><button class="btn sm" data-s="tsave" data-u="${E(k)}">Save</button>${k===UID?'':` <button class="btn ghost sm" data-s="tdel" data-u="${E(k)}">Remove</button>`}${USR&&USR.mfa?(MFAW.includes(k)?` <span class="pill">Second step on</span> <button class="btn ghost sm" data-s="t2reset" data-u="${E(k)}">Reset it</button>`:' <span class="hint">no second step</span>'):''}</td></tr>`).join('')}</tbody></table></div>
  <details style="border:0;padding:0;margin-top:10px"><summary style="font:600 14px Figtree">What each role can do</summary><ul>${ROLEDO.map(r=>`<li><b>${E(r[0])}:</b> ${E(r[1])}</li>`).join('')}</ul></details>
  ${ARQ.length?`<p style="margin:14px 0 6px"><b>Access requests</b> <span class="hint">(${ARQ.length} waiting)</span></p><p class="hint" style="margin:0 0 8px">Check the license, name, email and phone before inviting. Inviting sends the email and opens the portal to that address as a doctor.</p><ul>${ARQ.map(q=>`<li style="margin-bottom:10px"><b>${E(q.n||'Someone')}</b> <span class="hint">${E(q.s||'')} · asked ${when(q.at)}</span><div>License / registration number: <b>${E(q.l||'not given')}</b> · Clinic: ${E(q.c||'not given')}</div><div><span dir="ltr">${E(q.e||'')}</span> · <span dir="ltr">${E(q.p||'')}</span> · ${E([q.ci,q.co].filter(Boolean).join(', '))}${q.a?' · '+E(q.a):''}</div><button class="btn sm" data-s="arok" data-u="${E(q.id)}">Invite as a doctor</button> <button class="btn ghost sm" data-s="arno" data-u="${E(q.id)}">Dismiss</button></li>`).join('')}</ul>`:''}
  ${USR&&USR.invite?`<p style="margin:14px 0 6px"><b>Invite a person</b></p><p class="hint" style="margin:0 0 8px">They get an email asking them to open this site and sign in with that address. A doctor needs nothing more. For a staff member, choose the role.</p>
@@ -1931,6 +1974,7 @@ async function teamAct(a,t,$){const u=t.dataset.u;
  else if(a==='tadd'){await DB.doc('staff/'+u).set({name:t.dataset.n||'Staff member',role:$('ta_r_'+u).value});const q=DB.doc('staff/_req/r/'+u);if(REQ[u]&&q.delete)await q.delete().catch(()=>{});toast((t.dataset.n||'The staff member')+' added.',1)}
  else if(a==='tsave')await DB.doc('staff/'+u).update({name:$('tn_'+u).value.trim(),role:$('tr_'+u).value});
  else if(a==='tdel'){const r=DB.doc('staff/'+u);if(r.delete)await r.delete();else await r.set({removed:true})}
+ else if(a==='t2reset'){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Press again to reset';return}try{await USR.mfa.reset(u)}catch(err){toast(err.message||'Could not reset the second step.');return}MFA=null;await arqLoad(1);toast('Second step reset. That person now signs in with the emailed code alone and can set it up again.',1)}
  SLAST='';sdraw()}
 /* ---- Treatment module: the Treatment Report of the patient file (page 2), filled by the planner; read-only for the doctor ---- */
 const cts=a=>a.slice(1).map((t,i)=>[a[i],t]); // neighbouring contacts along the arch
@@ -2145,7 +2189,7 @@ function sdetail(c){const I=gi(c),d=I.draft,rv=I.review||{},ed=canEd(c),ck=chk(c
   ${(c.plans||[]).length?`<b>Versions released</b><ul>${c.plans.map(x=>`<li>Version ${E(x.v)} · ${when(x.at)} · released by ${E(x.by||'staff')} · ${(x.up||[]).length} upper and ${(x.lo||[]).length} lower files</li>`).join('')}</ul>`:''}
   ${(c.decisions||[]).length?`<b>Doctor’s decisions</b><ul>${c.decisions.map(x=>`<li>${when(x.at)} · ${x.type==='approved'?'Approved':'Revision requested on'} version ${E(x.v)} · ${E(x.name||'the doctor')}${x.reason?' · '+E(x.reason)+(x.note?': '+E(x.note):''):''}</li>`).join('')}</ul>`:''}</details></div>
  <aside class="conv" aria-label="Doctor conversation"><b>Doctor conversation</b><div class="msgs">${(c.msgs||[]).map(m=>`<div class="bub${m.w==='staff'?' me':''}"><small>${m.w==='staff'?'Alignora':'Doctor'} · ${when(m.at)}</small>${E(m.t)}</div>`).join('')||'<p class="hint">No messages</p>'}</div><textarea id="xms" rows="3" placeholder="Reply to the doctor" aria-label="Reply"></textarea><button class="btn sm" data-s="msg">Send</button></aside></div>`}
-function sdraw(){arqLoad();const b=document.getElementById('staffbody');if(!b)return;
+function sdraw(){arqLoad();if(!MFA&&ROLE==='staff')mfaLoad();const b=document.getElementById('staffbody');if(!b)return;
  if(ROLE!=='staff'){b.innerHTML='<div class="card"><h3>Staff only</h3><p>This area is for Alignora staff accounts. Open this page while signed in to your staff account.</p></div>';return}
  if(!me()){if(!STAFFOK){if(!b.innerHTML)b.innerHTML='<p class="hint">Loading the staff area…</p>';return}if(SLAST==='prof'||SLAST==='noprof')return;
   if(isAdm()){SLAST='prof';b.innerHTML=`<div class="card"><h3>Set up your admin profile</h3><p>One time only. As the admin you then add the other staff members and their roles under Team.</p><div class="g"><label>Name<input id="snm"></label><label>Role<select id="srl"><option>Admin</option></select></label></div><div style="margin-top:14px"><button class="btn" data-s="prof">Save profile</button></div></div>`}
@@ -2164,7 +2208,7 @@ function sdraw(){arqLoad();const b=document.getElementById('staffbody');if(!b)re
  const keep=SSEL===KEEP.k?[...document.querySelectorAll('#cd input[id]:not([type=file]),#cd textarea[id],#cd select[id]')].map(x=>[x.id,x.type==='checkbox'||x.type==='radio'?x.checked:x.value]):[];KEEP.k=SSEL;
  if(SSEL)b.innerHTML=`<p style="margin:0 0 14px"><a class="back" href="#staff">← All cases</a></p><div id="cd">${c?sdetail(c):'<p class="hint">Loading the case. If it does not appear, it may have been removed.</p>'}</div>`;
  else if(SPERF&&isSup())b.innerHTML=perfHTML(all);
- else b.innerHTML=`<p class="hint">Signed in as <b>${E(me().name)}</b> (${E(me().role)}). Opening or changing a case is logged.${isSup()?' <button class="btn ghost sm" data-s="perf" style="margin-left:8px">Staff performance</button>':''}</p>
+ else b.innerHTML=`${USR&&USR.mfa&&MFA&&!MFA.on?'<div class="note" style="margin-bottom:14px"><b>Protect your staff account.</b> Turn on the second step for sign-in in <a href="#account">Account settings</a>. It takes two minutes and an authenticator app on your phone.</div>':''}<p class="hint">Signed in as <b>${E(me().name)}</b> (${E(me().role)}). Opening or changing a case is logged.${isSup()?' <button class="btn ghost sm" data-s="perf" style="margin-left:8px">Staff performance</button>':''}</p>
  <div class="chks" style="margin-bottom:14px">${Object.keys(FN).filter(k=>!['cs','qc','hold'].includes(k)||all.some(FL[k])).map(k=>`<button class="tab" data-f="${k}" aria-pressed="${k===SF}">${FN[k]} (${all.filter(FL[k]).length})</button>`).join('')}</div>
  <details style="margin-bottom:18px"><summary>Dashboard</summary><div class="g" style="margin-top:12px"><div><b>Queue by planner</b><ul>${Object.keys(per).map(n=>`<li>${E(n)}: ${per[n]}</li>`).join('')||'<li class="hint">No cases</li>'}</ul></div><div><b>Doctors</b><ul>${Object.keys(docs).map(n=>`<li>${E(n)}: ${docs[n]}</li>`).join('')||'<li class="hint">None</li>'}</ul></div><div><b>Today's deliveries and unpaid invoices</b><p class="hint">These need the lab and billing module, which is not built yet.</p></div></div></details>
  ${pendHTML()}${inboxHTML()}${qcHTML(all)}${doctorsHTML(all)}${isAdm()?teamHTML():''}
@@ -2247,7 +2291,7 @@ document.getElementById('staffbody').addEventListener('click',async e=>{const t=
  if(t.dataset.k){location.hash='#s-'+t.dataset.k;return}
  const a=t.dataset.s,$=id=>document.getElementById(id);
  if(a==='prof'){if(!isAdm())return;const n=$('snm').value.trim();if(!n){$('snm').focus();return}await DB.doc(`staff/${UID}`).set({name:n,role:$('srl').value});SLAST='';return}
- if(['tsearch','tadd','tsave','tdel','tinv','arok','arno','cconf','crej','inbdone'].includes(a)){await teamAct(a,t,$);return}
+ if(['tsearch','tadd','tsave','tdel','t2reset','tinv','arok','arno','cconf','crej','inbdone'].includes(a)){await teamAct(a,t,$);return}
  if(a==='perf'){SPERF=SPERF?0:1;SLAST='';sdraw();scrollTo(0,0);return}
  if(a==='qcrand'){if(!isLead())return;SOPEN.qc=1;const sup=$('qsu')?$('qsu').value:'',pool=Object.keys(CASES).map(k=>CASES[k]).filter(x=>x.status!=='Delivered'&&INTOK[x._u]&&!gi(x).qc);
   if(!sup||!STAFF[sup]){toast('Add a staff member with the role Supervisor first.');return}
@@ -2799,9 +2843,33 @@ const AR={
  "Branch removed.":"أُزيل الفرع.",
  "Branches saved.":"تم حفظ الفروع.",
  "Preferences saved. They will appear on your next cases.":"تم حفظ التفضيلات. ستظهر في حالاتك القادمة.",
- "Uploads are not available for your account.":"رفع الملفات غير متاح لحسابك."
+ "Uploads are not available for your account.":"رفع الملفات غير متاح لحسابك.",
+ // the second step for sign-in (Account settings)
+ "One more step":"خطوة أخيرة",
+ "Confirm":"تأكيد",
+ "Second step for sign-in":"خطوة ثانية لتسجيل الدخول",
+ "Checking…":"جارٍ التحقق…",
+ "1. Open an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or a similar one) and scan this picture with it.":"1. افتح تطبيق مصادقة على هاتفك (Google Authenticator أو Microsoft Authenticator أو ما يشبههما) وامسح به هذه الصورة.",
+ "Picture to scan with the authenticator app":"صورة تُمسح بتطبيق المصادقة",
+ "Cannot scan it? Type this key into the app instead:":"لا تستطيع مسحها؟ اكتب هذا المفتاح في التطبيق بدلًا منها:",
+ "2. Type the 6-digit code the app shows":"2. اكتب الرمز المكوَّن من 6 أرقام الذي يعرضه التطبيق",
+ "Turn on":"تفعيل",
+ "On":"مفعَّلة",
+ "Each new sign-in asks for a code from your authenticator app, after the emailed code.":"كل تسجيل دخول جديد يطلب رمزًا من تطبيق المصادقة، بعد الرمز المرسل بالبريد.",
+ "Lost the phone or changed it? Ask an Alignora admin to reset the second step, then set it up again.":"فقدت الهاتف أو غيّرته؟ اطلب من مسؤول في Alignora إعادة ضبط الخطوة الثانية، ثم فعّلها من جديد.",
+ "Turn off":"إيقاف",
+ "Adds a code from an authenticator app on your phone to the emailed code. Someone who gets into your mailbox still cannot open your account.":"تضيف رمزًا من تطبيق مصادقة على هاتفك إلى الرمز المرسل بالبريد. من يدخل إلى بريدك لن يستطيع فتح حسابك.",
+ "Set up":"إعداد",
+ "Type the 6-digit code from the app.":"اكتب الرمز المكوَّن من 6 أرقام من التطبيق.",
+ "The second step is on.":"تم تفعيل الخطوة الثانية.",
+ "The second step is off.":"تم إيقاف الخطوة الثانية.",
+ "Press again to turn it off":"اضغط مرة أخرى للإيقاف"
 };
 const ARD={
+ "This account has a second step. Open the authenticator app on your phone and type the 6-digit code it shows for Alignora.":"لهذا الحساب خطوة ثانية. افتح تطبيق المصادقة على هاتفك واكتب الرمز المكوَّن من 6 أرقام الذي يعرضه لـ Alignora.",
+ "Code from the authenticator app":"الرمز من تطبيق المصادقة",
+ "That code is not right. Check the app and try again.":"هذا الرمز غير صحيح. راجع التطبيق وحاول مرة أخرى.",
+ "Adds a code from an authenticator app on your phone to the emailed code. Someone who gets into your mailbox still cannot open your account. Alignora asks every staff member to turn this on.":"تضيف رمزًا من تطبيق مصادقة على هاتفك إلى الرمز المرسل بالبريد. من يدخل إلى بريدك لن يستطيع فتح حسابك. تطلب Alignora من كل أعضاء الفريق تفعيلها.",
  // the sign-in box of the real website (source/backend_supabase.js)
  "Sign in":"تسجيل الدخول",
  "Sign out":"تسجيل الخروج",
