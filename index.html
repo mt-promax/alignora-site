@@ -105,6 +105,8 @@
     async can() { await ready; return !!uid(); },
     async me() { await ready; if (!uid()) return null; const s = await staffRow(), em = SES.user.email || ''; return { id: uid(), name: (s && s.name) || em, email: em, avatarUrl: '', isMe: true }; },
     async search(q) { q = String(q || '').trim(); if (q.indexOf('@') < 1) return []; const { data, error } = await sb.rpc('find_user', { q }); if (error) return []; return (data || []).map(r => ({ id: r.id, name: r.email, email: r.email })); },
+    // An admin invites a person: the server function "invite" (supabase/functions/invite) makes the account and sends the email.
+    async invite(email) { const { data, error } = await sb.functions.invoke('invite', { body: { email } }); if (error) { let m = ''; try { m = (await error.context.json()).error; } catch (e) { m = ''; } throw new Error(m || 'The invitation could not be sent.'); } return data; },
     async profiles(ids) { ids = (ids || []).filter(x => UUID.test(x)); if (!ids.length) return {}; const { data, error } = await sb.rpc('user_emails', { ids }); const o = {}; if (!error) (data || []).forEach(r => { o[r.id] = { id: r.id, name: r.email, email: r.email }; }); return o; }
   };
   window.claude = { use: async k => ({ user, db, assets, downloads })[k] };
@@ -1885,7 +1887,9 @@ function teamHTML(){const ks=Object.keys(STAFF);
  return`<details class="fs" style="margin-bottom:18px"${SOPEN.team?' open':''}><summary><b>Team</b> <span class="hint">(admin only) · ${ks.length} staff</span></summary>
  <div class="tbw"><table class="ctab"><thead><tr><th>Name</th><th>Role</th><th></th></tr></thead><tbody>${ks.map(k=>`<tr><td><input id="tn_${E(k)}" value="${E(STAFF[k].name||'')}" aria-label="Name"></td><td><select id="tr_${E(k)}">${opt(ROLES,STAFF[k].role)}</select></td><td><button class="btn sm" data-s="tsave" data-u="${E(k)}">Save</button>${k===UID?'':` <button class="btn ghost sm" data-s="tdel" data-u="${E(k)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
  <details style="border:0;padding:0;margin-top:10px"><summary style="font:600 14px Figtree">What each role can do</summary><ul>${ROLEDO.map(r=>`<li><b>${E(r[0])}:</b> ${E(r[1])}</li>`).join('')}</ul></details>
- <p style="margin:14px 0 6px"><b>Add a staff member</b></p><ol class="hint" style="margin:0 0 10px;padding-left:20px"><li>Share this page with them as an <b>Editor</b> (the page's Share menu; only the page owner can do this).</li><li>When they open the Staff area they appear under <b>Waiting for a role</b> below. Choose their role and press Add. You can also find them with the search.</li></ol>
+ ${USR&&USR.invite?`<p style="margin:14px 0 6px"><b>Invite a person</b></p><p class="hint" style="margin:0 0 8px">They get an email asking them to open this site and sign in with that address. A doctor needs nothing more. For a staff member, choose the role.</p>
+ <div class="g" style="grid-template-columns:1fr 1fr"><input id="ti_e" type="email" autocomplete="off" placeholder="Email address" aria-label="Email address of the person to invite"><select id="ti_r" aria-label="Invite as"><option value="">Doctor (no staff role)</option>${opt(ROLES,'')}</select><input id="ti_n" placeholder="Name (staff only)" aria-label="Name of the staff member"><button class="btn sm" data-s="tinv">Send invitation</button></div>
+ <p style="margin:14px 0 6px"><b>Give a role to someone who already has an account</b></p>`:`<p style="margin:14px 0 6px"><b>Add a staff member</b></p><ol class="hint" style="margin:0 0 10px;padding-left:20px"><li>Share this page with them as an <b>Editor</b> (the page's Share menu; only the page owner can do this).</li><li>When they open the Staff area they appear under <b>Waiting for a role</b> below. Choose their role and press Add. You can also find them with the search.</li></ol>`}
  ${Object.keys(REQ).filter(k=>!STAFF[k]).length?`<p style="margin:10px 0 4px"><b>Waiting for a role</b></p><ul>${Object.keys(REQ).filter(k=>!STAFF[k]).map(k=>{const n=(PROF[k]&&PROF[k].name)||'Someone';return`<li>${E(n)} <span class="hint">asked ${when(REQ[k].at)}</span> <select id="ta_r_${E(k)}">${opt(ROLES,'Treatment planner')}</select> <button class="btn sm" data-s="tadd" data-u="${E(k)}" data-n="${E(n==='Someone'?'':n)}">Add</button></li>`}).join('')}</ul>`:''}
  <div class="g" style="grid-template-columns:1fr auto"><input id="tq" placeholder="Search by name or email" aria-label="Search people"><button class="btn ghost sm" data-s="tsearch">Search</button></div>
  <ul>${TS.filter(h=>!STAFF[h.id]).map(h=>`<li>${E(h.name||'Someone')} ${h.email?'<span class="hint">'+E(h.email)+'</span>':''} <select id="ta_r_${E(h.id)}">${opt(ROLES,'Treatment planner')}</select> <button class="btn sm" data-s="tadd" data-u="${E(h.id)}" data-n="${E(h.name||'')}">Add</button></li>`).join('')}</ul></details>`}
@@ -1894,7 +1898,13 @@ async function teamAct(a,t,$){const u=t.dataset.u;
   await DB.doc('doctors/'+u).set(d);DOCS[u]=d;SLAST='';sdraw();toast(a==='cconf'?'Contact details confirmed.':'Change rejected.',1);return}
  if(a==='inbdone'){const at=+t.dataset.i,ms=((INBOX[u]||{}).msgs||[]).map(m=>m.at===at?Object.assign({},m,{done:1,by:(me()||{}).name||'staff'}):m);await DB.doc('inbox/'+u).set({msgs:ms});toast('Marked as handled.',1);return}
  if(!isAdm())return;SOPEN.team=1;
- if(a==='tsearch'){const q=$('tq').value.trim();TS=USR&&USR.search?await USR.search(q):[];if(!TS.length&&q)toast('No one found. Share this page with them as an Editor first.')}
+ if(a==='tsearch'){const q=$('tq').value.trim();TS=USR&&USR.search?await USR.search(q):[];if(!TS.length&&q)toast(USR&&USR.invite?'No account has that address. Invite them above.':'No one found. Share this page with them as an Editor first.')}
+ else if(a==='tinv'){const em=$('ti_e').value.trim(),r=$('ti_r').value,nm=$('ti_n').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('Write the email address first.');$('ti_e').focus();return}
+  if(r&&!nm){toast('Write the staff member’s name.');$('ti_n').focus();return}
+  t.disabled=true;let o;try{o=await USR.invite(em)}catch(err){toast(err.message||'The invitation could not be sent.');t.disabled=false;return}
+  if(r&&STAFF[o.id]){toast('That person is already on the team. Change their role in the list above.');t.disabled=false;return}
+  if(r)await DB.doc('staff/'+o.id).set({name:nm,role:r});
+  toast((o.existed?em+' already had an account'+(r?'; they are now on the team as '+r+'.':'. No email was sent.'):'Invitation sent to '+em+(r?'. They are on the team as '+r+'.':'.')),1)}
  else if(a==='tadd'){await DB.doc('staff/'+u).set({name:t.dataset.n||'Staff member',role:$('ta_r_'+u).value});const q=DB.doc('staff/_req/r/'+u);if(REQ[u]&&q.delete)await q.delete().catch(()=>{});toast((t.dataset.n||'The staff member')+' added.',1)}
  else if(a==='tsave')await DB.doc('staff/'+u).update({name:$('tn_'+u).value.trim(),role:$('tr_'+u).value});
  else if(a==='tdel'){const r=DB.doc('staff/'+u);if(r.delete)await r.delete();else await r.set({removed:true})}
@@ -2214,7 +2224,7 @@ document.getElementById('staffbody').addEventListener('click',async e=>{const t=
  if(t.dataset.k){location.hash='#s-'+t.dataset.k;return}
  const a=t.dataset.s,$=id=>document.getElementById(id);
  if(a==='prof'){if(!isAdm())return;const n=$('snm').value.trim();if(!n){$('snm').focus();return}await DB.doc(`staff/${UID}`).set({name:n,role:$('srl').value});SLAST='';return}
- if(['tsearch','tadd','tsave','tdel','cconf','crej','inbdone'].includes(a)){await teamAct(a,t,$);return}
+ if(['tsearch','tadd','tsave','tdel','tinv','cconf','crej','inbdone'].includes(a)){await teamAct(a,t,$);return}
  if(a==='perf'){SPERF=SPERF?0:1;SLAST='';sdraw();scrollTo(0,0);return}
  if(a==='qcrand'){if(!isLead())return;SOPEN.qc=1;const sup=$('qsu')?$('qsu').value:'',pool=Object.keys(CASES).map(k=>CASES[k]).filter(x=>x.status!=='Delivered'&&INTOK[x._u]&&!gi(x).qc);
   if(!sup||!STAFF[sup]){toast('Add a staff member with the role Supervisor first.');return}
