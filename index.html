@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-pQM5ql4Z1oz77VDVCmQ6LN6kIRJIuM0OXJwYG0Rmj2s=' 'sha256-KDNpsF9OvI8a9XhcXsU7uiiceHcazEhWzQNiUCmXGLA=' 'sha256-7Vi++aVRsbio3cpnUlf7fsQxQXDaQcpVfcMZNjRVdo8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-pQM5ql4Z1oz77VDVCmQ6LN6kIRJIuM0OXJwYG0Rmj2s=' 'sha256-KDNpsF9OvI8a9XhcXsU7uiiceHcazEhWzQNiUCmXGLA=' 'sha256-4Xq8WBkHs9dlx7h4GYp9SVt3Jsm6Ez9bLzFxnUbZBVs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -1067,9 +1067,9 @@ new ResizeObserver(()=>{w=gr.clientWidth;set()}).observe(gr);new IntersectionObs
    bar lets the visitor move between the four. Without ?hero= on the address nothing here runs.
    a: the 3D arch beside the words. b: the same arch in the middle, smooth, with the aligner as clear glass.
    c: a moving colour field behind large words. d: the arch emblem as liquid metal. */
-{const hm=/[?&]hero=([a-d])(?:&|$)/i.exec(location.search||'');if(hm){const k=hm[1].toLowerCase();if(k!=='a')document.documentElement.dataset.hero=k;
- if(k==='c'){const a=document.querySelector('.hero-art'),p=document.querySelector('#doctors .pcard');if(a&&p)p.insertBefore(a,p.querySelector('.track'))}
- const b=document.createElement('div');b.id='hopt';b.setAttribute('data-noi18n','');b.setAttribute('dir','ltr');b.innerHTML='<span>Hero option</span>'+['a','b','c','d'].map(x=>'<a href="?hero='+x+'"'+(x===k?' aria-current="true"':'')+'>'+x.toUpperCase()+'</a>').join('');document.body.appendChild(b)}}
+{const hm=/[?&]hero=([a-d])(?:&|$)/i.exec(location.search||'');{const k=hm?hm[1].toLowerCase():'c';if(k!=='a')document.documentElement.dataset.hero=k;
+ if(k==='c'){const a=document.querySelector('.hero-art'),p=document.querySelector('#doctors .pcard');if(a&&p&&p.insertBefore)p.insertBefore(a,p.querySelector('.track'))}
+ if(hm){const b=document.createElement('div');b.id='hopt';b.setAttribute('data-noi18n','');b.setAttribute('dir','ltr');b.innerHTML='<span>Hero option</span>'+['a','b','c','d'].map(x=>'<a href="?hero='+x+'"'+(x===k?' aria-current="true"':'')+'>'+x.toUpperCase()+'</a>').join('');document.body.appendChild(b)}}}
 /* Hero picture: a lower dental arch in 3D, seen from the front, as in a treatment setup. The teeth start crowded; one clear
    aligner at a time comes down and seats on them, the teeth move into it, and it comes off; five aligners take them from
    crowded to straight. Small tooth-coloured bumps (attachments) on the canines and premolars give the aligners grip.
@@ -1198,7 +1198,7 @@ try{box.classList.add('live');css();size();if(HM==='b'){ginit();gv.addEventListe
 /* Hero option c: the colour field (WebGL, half size, 30 frames a second at most, one still frame with reduced motion) */
 (()=>{
 const c=document.getElementById('hgl'),de=document.documentElement;
-if(!c||de.dataset.hero!=='c')return;
+if(!c||!c.parentElement||de.dataset.hero!=='c')return;
 const h=c.parentElement,mq=matchMedia('(prefers-color-scheme: dark)'),rm=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover:hover) and (pointer:fine)');
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS=`
