@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-pQM5ql4Z1oz77VDVCmQ6LN6kIRJIuM0OXJwYG0Rmj2s=' 'sha256-KDNpsF9OvI8a9XhcXsU7uiiceHcazEhWzQNiUCmXGLA=' 'sha256-4Xq8WBkHs9dlx7h4GYp9SVt3Jsm6Ez9bLzFxnUbZBVs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0XG0FmqsKNXTcnN8ta3T44PMLC/hDn6t7QQRaVpJSvA=' 'sha256-pQM5ql4Z1oz77VDVCmQ6LN6kIRJIuM0OXJwYG0Rmj2s=' 'sha256-KDNpsF9OvI8a9XhcXsU7uiiceHcazEhWzQNiUCmXGLA=' 'sha256-c9HddI/GTPK+VCHGMzWhIoXtPoGbhWlmyDPRwFpJC74='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://vkyotxuscmcuryrhibby.supabase.co; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Alignora Digital Dental Services: clear aligner treatment planning and manufacturing for dentists. Send a case, review the 3D setup and follow every step online.">
 <link rel="canonical" href="https://alignora-dds.online/">
@@ -883,8 +883,13 @@ html[data-hero="c"] #hgl{position:absolute;inset:0;width:100%;height:100%;z-inde
 html[data-hero="c"] .hero.live #hgl{display:block}
 @media(max-width:899px){html[data-hero="c"] main .hero{min-height:560px;padding:64px 0 56px}}
 /* d, liquid arch: the arch emblem as slowly flowing liquid metal (WebGL); the drawn arch stays if it cannot run */
-html[data-hero="d"] .hero-art{position:relative;width:100%;max-width:540px;aspect-ratio:460/380;justify-self:center}
-html[data-hero="d"] .hero-art #hcv{display:none}
+html[data-hero="d"] .hero .hero-art{position:relative;width:100%;max-width:540px;aspect-ratio:460/380;justify-self:center}
+html[data-hero="d"] #doctors .feat,html[data-hero="d"] .pcard .pbtn{display:none}
+html[data-hero="d"] #doctors .pcard{justify-self:start}
+html[data-hero="d"] #doctors .pcard .track{margin-bottom:4px}
+html[data-hero="d"] #doctors .hero-art{width:100%;max-width:540px;justify-self:center}
+@media(max-width:899px){html[data-hero="d"] #doctors .hero-art{display:flex}}
+@media(max-width:700px){html[data-hero="d"] #doctors .pcard{justify-self:center}}
 html[data-hero="d"] .hero-art #hlq{display:block;position:absolute;left:-16%;top:-16%;width:132%;height:132%;opacity:0;transition:opacity .8s ease}
 html[data-hero="d"] .hero-art.live #hlq{opacity:1}
 
@@ -1067,15 +1072,16 @@ new ResizeObserver(()=>{w=gr.clientWidth;set()}).observe(gr);new IntersectionObs
    bar lets the visitor move between the four. Without ?hero= on the address nothing here runs.
    a: the 3D arch beside the words. b: the same arch in the middle, smooth, with the aligner as clear glass.
    c: a moving colour field behind large words. d: the arch emblem as liquid metal. */
-{const hm=/[?&]hero=([a-d])(?:&|$)/i.exec(location.search||'');{const k=hm?hm[1].toLowerCase():'c';if(k!=='a')document.documentElement.dataset.hero=k;
+{const hm=/[?&]hero=([a-d])(?:&|$)/i.exec(location.search||'');{const k=hm?hm[1].toLowerCase():'d';if(k!=='a')document.documentElement.dataset.hero=k;
  if(k==='c'){const a=document.querySelector('.hero-art'),p=document.querySelector('#doctors .pcard');if(a&&p&&p.insertBefore)p.insertBefore(a,p.querySelector('.track'))}
+ if(k==='d'){const c=document.getElementById('hcv'),g=document.querySelector('#doctors .pt');if(c&&g&&g.appendChild){const a=document.createElement('div');a.className='hero-art';a.setAttribute('aria-hidden','true');a.appendChild(c);g.appendChild(a)}}
  if(hm){const b=document.createElement('div');b.id='hopt';b.setAttribute('data-noi18n','');b.setAttribute('dir','ltr');b.innerHTML='<span>Hero option</span>'+['a','b','c','d'].map(x=>'<a href="?hero='+x+'"'+(x===k?' aria-current="true"':'')+'>'+x.toUpperCase()+'</a>').join('');document.body.appendChild(b)}}}
 /* Hero picture: a lower dental arch in 3D, seen from the front, as in a treatment setup. The teeth start crowded; one clear
    aligner at a time comes down and seats on them, the teeth move into it, and it comes off; five aligners take them from
    crowded to straight. Small tooth-coloured bumps (attachments) on the canines and premolars give the aligners grip.
    Drawn on a canvas by this script alone (no 3D library). It runs only while on screen and the tab is open; with
    "reduce motion" it shows one still frame. If the script cannot run, the drawn arch (SVG) stays. Sizes are in mm. */
-(()=>{const HM=document.documentElement.dataset.hero||'a';if(HM==='d')return;const box=document.querySelector('.hero-art'),cv=document.getElementById('hcv');if(!box||!cv||!cv.getContext)return;let g=cv.getContext('2d');if(!g)return;const GC=document.createElement('canvas');let GK='',LK='',LT=0;
+(()=>{const HM=document.documentElement.dataset.hero||'a';const cv=document.getElementById('hcv'),box=cv&&cv.parentElement;if(!box||!cv||!cv.getContext)return;let g=cv.getContext('2d');if(!g)return;const GC=document.createElement('canvas');let GK='',LK='',LT=0;
 const N=5,RM=matchMedia('(prefers-reduced-motion: reduce)'),SG=12;
 /* lower teeth from the midline back: width, depth (lips to tongue), crown height, kind (0 incisor, 1 canine, 2 premolar, 3 molar) */
 const KIND=[[5.4,5.9,8.4,0],[5.9,6.3,8.8,0],[6.9,7.6,10,1],[7,7.6,8.2,2],[7.2,8.1,7.8,2],[11.2,10.4,7.2,3],[10.6,10,6.8,3]];
@@ -1291,7 +1297,7 @@ upd()
 (function run(){
 const D=document,E=D.documentElement;
 if(E.dataset.hero!=='d')return;
-const C=D.getElementById('hlq');if(!C)return;
+const C=D.getElementById('hlq');if(!C||typeof ResizeObserver==='undefined')return;
 const B=C.parentNode,RM=matchMedia('(prefers-reduced-motion: reduce)'),DK=matchMedia('(prefers-color-scheme: dark)'),FP=matchMedia('(hover:hover) and (pointer:fine)');
 const off=()=>B.classList.remove('live');
 if(!C.clientWidth||!C.clientHeight){const ro=new ResizeObserver(()=>{if(C.clientWidth&&C.clientHeight){ro.disconnect();run()}});ro.observe(C);return}
