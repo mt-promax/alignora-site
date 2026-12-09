@@ -239,6 +239,7 @@ h2{font-weight:700;font-size:clamp(30px,3.6vw,42px);max-width:16em}
 .pdl{margin:16px 0 0;padding:12px 0;border-block:1px solid var(--line);display:grid;gap:6px;font-size:14px}.pdl div{display:flex;justify-content:space-between;gap:16px}.pdl dt{color:var(--muted);flex:none}.pdl dd{margin:0;text-align:end;font-weight:600}
 .pcard .track li b{display:block;font-weight:600}.pcard .track li span{display:block;font-size:13px;color:var(--muted)}.pcard .track li:not(.done):not(.now) b{font-weight:400}
 .pmsg{margin:0 0 20px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--teal) 12%,var(--surface));font-size:14px}.pmsg b{display:block;font-size:13px;color:var(--muted);font-weight:600}.pmsg span{display:block}
+.pdemo{margin:56px 0 0;text-align:center}.pdemo .btn{padding:16px 40px;font-size:18px;box-shadow:0 12px 28px -14px color-mix(in srgb,var(--teal) 80%,#000)}
 .pbtn{display:inline-block;padding:8px 18px;border-radius:999px;background:var(--teal);color:#04201C;font-weight:600;font-size:14px}
 .fm img{height:26px;vertical-align:middle;margin-inline-end:10px}
 .steps{list-style:none;display:flex;gap:10px;padding:0;margin:0 0 28px;flex-wrap:wrap}
@@ -296,7 +297,7 @@ h2{font-weight:700;font-size:clamp(30px,3.6vw,42px);max-width:16em}
 html[lang=ar] body{line-height:1.8}html[lang=ar] :is(h1,h2,h3,.big){letter-spacing:0}html[lang=ar] :is(h1,h2,h3){line-height:1.4}html[lang=ar] [data-noi18n]{line-height:1.6}
 html[lang=ar] [data-noi18n] :is(h1,h2,h3){line-height:1.1}
 html[lang=ar] .enonly::before{content:"هذه الصفحة متاحة باللغة الإنجليزية فقط حاليًا.";display:block;direction:rtl;text-align:center;padding:10px 16px;margin:0 clamp(16px,3.2vw,56px) 24px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:14px}
-#fbb{position:fixed;inset-inline-end:16px;bottom:16px;z-index:55;width:52px;height:52px;border-radius:50%;border:0;background:var(--deep,#16385B);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}#fbb:hover{filter:brightness(1.15)}#fbb:focus-visible,#fbx:focus-visible{outline:3px solid var(--teal,#2AA7A1);outline-offset:2px}
+#fbb{position:fixed;inset-inline-end:16px;bottom:16px;z-index:55;width:52px;height:52px;border-radius:50%;border:0;background:var(--deep,#16385B);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}#fbb:hover{filter:brightness(1.15)}:root[data-theme="dark"] #fbb{background:var(--teal);color:#04201C}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #fbb{background:var(--teal);color:#04201C}}#fbb:focus-visible,#fbx:focus-visible{outline:3px solid var(--teal,#2AA7A1);outline-offset:2px}
 #fbp{position:fixed;inset-inline-end:16px;bottom:78px;z-index:56;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink,#1b2530);box-shadow:0 18px 44px -12px rgba(0,0,0,.45);font-size:14px}
 #fbp .fbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:16px}#fbx{border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:inherit;padding:0 4px}
 #fbp .fbt{display:flex;gap:6px;flex-wrap:wrap}#fbp .fbt input{position:absolute;opacity:0}#fbp .fbt span{display:block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer}#fbp .fbt input:checked+span{background:var(--deep,#16385B);color:#fff;border-color:transparent}#fbp .fbt input:focus-visible+span{outline:3px solid var(--teal,#2AA7A1);outline-offset:2px}
@@ -951,7 +952,7 @@ html[data-hero="d"] .hero-art.live #hlq{opacity:1}
     </ul>
     <div class="pcard" aria-hidden="true"><div class="pch"><bdi dir="ltr">AL-000123</bdi><span class="pill">3D setup ready</span></div><p class="hint">Sample case</p><dl class="pdl"><div><dt>Chief concern</dt><dd>Crowded lower front teeth</dd></div><div><dt>Arches</dt><dd>Both</dd></div><div><dt>Records</dt><dd>Scans, X-ray and photos</dd></div></dl><ul class="track"><li class="done"><div><b>Submit</b><span>Records checked</span></div></li><li class="done"><div><b>Plan</b><span>Setup prepared by a planner</span></div></li><li class="now"><div><b>Review</b><span>Waiting for your decision</span></div></li><li><div><b>Approve</b></div></li><li><div><b>Manufacture</b></div></li><li><div><b>Deliver</b></div></li></ul><div class="pmsg"><b>Planner</b><span>The 3D setup is ready for your review.</span></div><span class="pbtn">Review</span></div>
     </div>
-    <p style="margin-top:44px"><a class="btn ghost" href="https://app.alignora-dds.online/#demo">Try the portal demo</a></p>
+    <p class="pdemo"><a class="btn" href="https://app.alignora-dds.online/#demo">Try the portal demo</a></p>
   </div>
 </div></section>
 
