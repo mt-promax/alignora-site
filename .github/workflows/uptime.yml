@@ -1,0 +1,75 @@
+# Alignora uptime check. Free: it runs on GitHub's own machines, in the public repository mt-promax/alignora-site
+# (as .github/workflows/uptime.yml; this file in the main repository is the source, copy it there after a change).
+#
+# Every 15 minutes it opens the website, the portal and the database. When one of them fails twice in a row it opens an
+# issue called "Alignora is down" in that repository; GitHub emails the repository's owner about a new issue. When all
+# three answer again it writes the recovery on the issue and closes it. So: one email when something goes down, one when
+# it is back. The database check asks the database one question with the page's own public key (taken from the live portal page, nothing
+# secret is stored here); a request like that also keeps a free Supabase project from being paused for inactivity.
+#
+# GitHub switches a scheduled check off after 60 days without a change to the repository. Each publish is such a change.
+name: Uptime
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the website, the portal and the database
+        id: check
+        run: |
+          fails=""
+          page() {  # page <name> <address> <text the page must hold>
+            for try in 1 2; do
+              if curl -fsS --max-time 20 -A "alignora-uptime-check" "$2" -o body.html && grep -q "$3" body.html; then return 0; fi
+              sleep 20
+            done
+            fails="$fails$1 ($2) did not answer as expected. "
+            return 1
+          }
+          page "The website" "https://alignora-dds.online/" "Alignora" || true
+          if page "The portal" "https://app.alignora-dds.online/" "Alignora"; then
+            url=$(grep -o 'https://[a-z0-9]*\.supabase\.co' body.html | head -1)
+            key=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' body.html | head -1)
+            if [ -z "$url" ] || [ -z "$key" ]; then
+              fails="${fails}The portal page does not hold the database address. "
+            else
+              ok=""
+              for try in 1 2; do
+                # A visitor may not read this table, so a working database answers "permission denied" (its code 42501).
+                # That answer comes from the database itself, which is what is being checked.
+                code=$(curl -s --max-time 20 -o db.json -w '%{http_code}' -H "apikey: $key" -H "Authorization: Bearer $key" "$url/rest/v1/contact_messages?select=id&limit=1" || true)
+                if [ "$code" = "200" ] || grep -q '"42501"' db.json 2>/dev/null; then ok=1; break; fi
+                sleep 20
+              done
+              [ -n "$ok" ] || fails="${fails}The database answered $code. "
+            fi
+          fi
+          echo "fails=$fails" >> "$GITHUB_OUTPUT"
+          echo "${fails:-All three answered.}"
+      - name: Open or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILS: ${{ steps.check.outputs.fails }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          api() { curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
+          open=$(api "https://api.github.com/repos/$REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=1" | grep -o '"number": *[0-9]*' | head -1 | grep -o '[0-9]*' || true)
+          now=$(date -u '+%d %b %Y %H:%M UTC')
+          if [ -n "$FAILS" ] && [ -z "$open" ]; then
+            body=$(printf '%s\n\nFirst seen: %s. Check: %s\n\nThis issue closes by itself when everything answers again.' "$FAILS" "$now" "$RUN" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')
+            api -X POST "https://api.github.com/repos/$REPO/issues" -d "{\"title\":\"Alignora is down\",\"body\":$body}" > /dev/null
+          elif [ -z "$FAILS" ] && [ -n "$open" ]; then
+            api -X POST "https://api.github.com/repos/$REPO/issues/$open/comments" -d "{\"body\":\"Everything answers again ($now).\"}" > /dev/null
+            api -X PATCH "https://api.github.com/repos/$REPO/issues/$open" -d '{"state":"closed"}' > /dev/null
+          fi
+          [ -z "$FAILS" ]
