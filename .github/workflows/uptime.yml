@@ -46,10 +46,10 @@ jobs:
             else
               ok=""
               for try in 1 2; do
-                # A visitor may not read this table, so a working database answers "permission denied" (its code 42501).
-                # That answer comes from the database itself, which is what is being checked.
-                code=$(curl -s --max-time 20 -o db.json -w '%{http_code}' -H "apikey: $key" -H "Authorization: Bearer $key" "$url/rest/v1/contact_messages?select=id&limit=1" || true)
-                if [ "$code" = "200" ] || grep -q '"42501"' db.json 2>/dev/null; then ok=1; break; fi
+                # ping() answers 1 from the database itself and reads no table (migration 0016). A real, allowed read:
+                # the earlier check asked a question that is refused, and the project was still paused for inactivity.
+                code=$(curl -s --max-time 20 -o db.json -w '%{http_code}' -X POST -H "apikey: $key" -H "Authorization: Bearer $key" -H 'Content-Type: application/json' -d '{}' "$url/rest/v1/rpc/ping" || true)
+                if [ "$code" = "200" ] && [ "$(tr -d ' \n' < db.json)" = "1" ]; then ok=1; break; fi
                 sleep 20
               done
               [ -n "$ok" ] || fails="${fails}The database answered $code. "
